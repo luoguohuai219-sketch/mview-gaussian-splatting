@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iframe 测试</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .test-container {
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #667eea;
+        }
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .error {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 iframe 嵌入测试</h1>
+    
+    <div class="info">
+        <p><strong>测试目的：</strong>验证 template-management.html 是否能在 iframe 中正常显示</p>
+        <p><strong>测试URL：</strong><code>template-management.html</code></p>
+    </div>
+
+    <div class="test-container">
+        <h2>测试 1：基础 iframe</h2>
+        <p>如果下方能看到完整的模板管理界面，说明 iframe 功能正常。</p>
+        <iframe src="template-management.html"></iframe>
+    </div>
+
+    <div class="test-container">
+        <h2>测试 2：带样式的 iframe（与主页面相同的样式）</h2>
+        <p>这个 iframe 使用了和主管理后台相同的样式设置。</p>
+        <iframe 
+            src="template-management.html" 
+            style="width: 100%; height: calc(100vh - 120px); border: none; border-radius: 12px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        </iframe>
+    </div>
+
+    <div class="test-container">
+        <h2>测试 3：JavaScript 动态创建 iframe</h2>
+        <p>通过 JavaScript 动态创建并插入 iframe。</p>
+        <div id="dynamic-iframe-container"></div>
+    </div>
+
+    <div class="info">
+        <h3>检查清单：</h3>
+        <ul>
+            <li>✅ 测试1能看到内容 → iframe 基础功能正常</li>
+            <li>✅ 测试2能看到内容 → 样式设置没有问题</li>
+            <li>✅ 测试3能看到内容 → 动态创建没有问题</li>
+            <li>❌ 任何一个测试看不到 → 报告具体哪个测试失败</li>
+        </ul>
+    </div>
+
+    <script>
+        // 测试 3：动态创建 iframe
+        const container = document.getElementById('dynamic-iframe-container');
+        const iframe = document.createElement('iframe');
+        iframe.src = 'template-management.html';
+        iframe.style.cssText = 'width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 8px;';
+        
+        iframe.onload = function() {
+            console.log('✅ iframe 加载成功');
+            const status = document.createElement('p');
+            status.className = 'success';
+            status.textContent = '✅ iframe 已成功加载！';
+            container.insertBefore(status, iframe);
+        };
+        
+        iframe.onerror = function(e) {
+            console.error('❌ iframe 加载失败:', e);
+            const status = document.createElement('p');
+            status.className = 'error';
+            status.textContent = '❌ iframe 加载失败！';
+            container.appendChild(status);
+        };
+        
+        container.appendChild(iframe);
+
+        // 控制台诊断
+        console.log('=== iframe 测试诊断 ===');
+        console.log('当前页面 URL:', window.location.href);
+        console.log('iframe src:', iframe.src);
+        console.log('iframe 元素已创建');
+    </script>
+</body>
+</html>

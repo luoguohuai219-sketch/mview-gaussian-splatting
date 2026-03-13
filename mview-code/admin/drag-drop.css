@@ -1,0 +1,19 @@
+/* 拖拽相关样式 */
+.tree-node.dragging {
+    opacity: 0.5;
+    background: #eef2ff;
+    border: 2px dashed #667eea;
+}
+
+.tree-node.dragging-ghost {
+    /* 拖拽时的占位符样式 */
+}
+
+.tree-node-level-1 {
+    transition: border 0.2s, transform 0.2s;
+}
+
+/* 拖拽把手样式（可选，如果想更明显） */
+.tree-node-level-1 .tree-node-header {
+    cursor: move; /* 整个头部都可以作为把手 */
+}

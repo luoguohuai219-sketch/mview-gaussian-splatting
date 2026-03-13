@@ -225,11 +225,11 @@ router.post('/', requireAuth, checkMinorRestrictions, preprocessAgentMessageCont
           
           Logger.info('智能体配置已加载', { agentId, agentName: agent.agent_name, hasPrompt: !!agent.system_prompt });
 
-          // 获取用户-智能体长期记忆（供 LLM 注入）
+          // 获取用户-智能体长期记忆（语义检索：L0 核心必注 + L1 语义 top-8）
           let systemContent = agent.system_prompt || '';
           try {
-            const { getMemories, formatMemoriesForPrompt } = require('../models/agent-user-memories');
-            const memories = await getMemories(userId, agentId);
+            const { getRelevantMemories, formatMemoriesForPrompt } = require('../models/agent-user-memories');
+            const memories = await getRelevantMemories(userId, agentId, content);
             const memoriesText = formatMemoriesForPrompt(memories);
             if (memoriesText) {
               systemContent += (systemContent ? '\n\n---\n' : '') + memoriesText;

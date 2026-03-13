@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提示词模板管理 - 管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .template-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .template-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .template-thumbnail {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .template-thumbnail .placeholder {
+            font-size: 48px;
+            opacity: 0.3;
+        }
+
+        .template-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-banana-pro {
+            color: #764ba2;
+        }
+
+        .badge-ai-creation {
+            color: #667eea;
+        }
+
+        .badge-banana-edit {
+            color: #f093fb;
+        }
+
+        .badge-ai-portrait {
+            color: #4facfe;
+        }
+
+        .template-content {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .template-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .template-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .template-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .template-stats {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 12px;
+            margin-top: auto;
+            border-top: 1px solid #f0f0f0;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .template-stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .template-actions {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .action-btn {
+            flex: 1;
+            height: 36px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .action-btn.edit-btn {
+            background: #1890ff;
+            color: white;
+        }
+
+        .action-btn.edit-btn:hover {
+            background: #40a9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(24, 144, 255, 0.3);
+        }
+
+        .action-btn.delete-btn {
+            background: #fff;
+            color: #ff4d4f;
+            border: 1px solid #ff4d4f;
+        }
+
+        .action-btn.delete-btn:hover {
+            background: #ff4d4f;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 77, 79, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 24px 30px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f5f7fa;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #e0e0e0;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-group label .required {
+            color: #ff4d4f;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .upload-area {
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f5f7fa;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .upload-preview {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .upload-preview.active {
+            display: block;
+        }
+
+        .upload-preview img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 32px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.active {
+            display: block;
+        }
+
+        .toast.success {
+            border-left: 4px solid #52c41a;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ff4d4f;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* 缩略图裁切弹窗 */
+        .tm-crop-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .tm-crop-modal.active { display: flex; }
+        .tm-crop-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+        }
+        .tm-crop-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tm-crop-header h3 { margin: 0; font-size: 18px; }
+        .tm-crop-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #666; }
+        .tm-crop-body { padding: 20px; }
+        .tm-crop-preview-wrap {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+        }
+        .tm-crop-preview-wrap img { max-width: 100%; max-height: 70vh; display: block; }
+        .tm-crop-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .tm-crop-box {
+            position: absolute;
+            border: 4px solid #667eea;
+            box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+            pointer-events: auto;
+            cursor: move;
+        }
+        .tm-crop-handle {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            pointer-events: all;
+        }
+        .tm-crop-handle.nw { top: -8px; left: -8px; cursor: nwse-resize; }
+        .tm-crop-handle.ne { top: -8px; right: -8px; cursor: nesw-resize; }
+        .tm-crop-handle.sw { bottom: -8px; left: -8px; cursor: nesw-resize; }
+        .tm-crop-handle.se { bottom: -8px; right: -8px; cursor: nwse-resize; }
+        .tm-crop-handle.n { top: -8px; left: 50%; margin-left: -8px; cursor: ns-resize; }
+        .tm-crop-handle.s { bottom: -8px; left: 50%; margin-left: -8px; cursor: ns-resize; }
+        .tm-crop-handle.w { left: -8px; top: 50%; margin-top: -8px; cursor: ew-resize; }
+        .tm-crop-handle.e { right: -8px; top: 50%; margin-top: -8px; cursor: ew-resize; }
+        .tm-crop-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .tm-crop-footer button { padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; }
+        .tm-crop-cancel { background: #f0f0f0; color: #666; }
+        .tm-crop-confirm { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+
+        /* 分类管理弹窗 */
+        .cat-modal-body { padding: 24px 30px; max-height: 60vh; overflow-y: auto; }
+        .cat-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .cat-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .cat-table th, .cat-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .cat-table th { background: #f5f7fa; color: #666; font-weight: 600; }
+        .cat-table .cat-icon { font-size: 18px; }
+        .cat-table .cat-status { padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+        .cat-status-enabled { background: #e6f7e6; color: #389e0d; }
+        .cat-status-disabled { background: #fff1f0; color: #cf1322; }
+        .cat-table .cat-actions { display: flex; gap: 8px; }
+        .cat-table .cat-actions button { padding: 4px 10px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; }
+        .cat-edit-btn { background: #e6f7ff; color: #1890ff; }
+        .cat-edit-btn:hover { background: #1890ff; color: white; }
+        .cat-del-btn { background: #fff1f0; color: #ff4d4f; }
+        .cat-del-btn:hover { background: #ff4d4f; color: white; }
+        .cat-form-wrap { margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; display: none; }
+        .cat-form-wrap.show { display: block; }
+        .cat-form-wrap .form-group { margin-bottom: 12px; }
+        .cat-form-wrap .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+        .cat-form-wrap .form-group input, .cat-form-wrap .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 14px; }
+        .cat-form-actions { margin-top: 12px; display: flex; gap: 8px; }
+
+        /* 标签管理弹窗（复用分类样式，类名加 tag- 前缀） */
+        .tag-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .tag-table th, .tag-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .tag-table th { background: #f5f7fa; color: #666; font-weight: 600; }
+        .tag-table .tag-actions { display: flex; gap: 8px; }
+        .tag-table .tag-actions button { padding: 4px 10px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; }
+        .tag-edit-btn { background: #e6f7ff; color: #1890ff; }
+        .tag-edit-btn:hover { background: #1890ff; color: white; }
+        .tag-del-btn { background: #fff1f0; color: #ff4d4f; }
+        .tag-del-btn:hover { background: #ff4d4f; color: white; }
+        .tag-form-wrap { margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; display: none; }
+        .tag-form-wrap.show { display: block; }
+        .tag-form-wrap .form-group { margin-bottom: 12px; }
+        .tag-form-wrap .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+        .tag-form-wrap .form-group input { width: 100%; padding: 8px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 14px; }
+        .tag-form-actions { margin-top: 12px; display: flex; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎨 提示词模板管理</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="window.location.href='/admin'">
+                    ← 返回主页
+                </button>
+                <button class="btn btn-secondary" onclick="openImportFromUrlModal()" style="background: #e8f4fd; color: #1890ff;">
+                    🔗 从链接导入
+                </button>
+                <button class="btn btn-secondary" onclick="openCategoryManagement()" style="background: #f0f0f0; color: #555;">
+                    📁 分类管理
+                </button>
+                <button class="btn btn-secondary" onclick="openTagManagement()" style="background: #f0f0f0; color: #555;">
+                    🏷️ 标签管理
+                </button>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    ＋ 创建新模板
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="label">总模板数</div>
+                <div class="value" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Banana Pro</div>
+                <div class="value" id="stat-banana-pro">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">AI创作</div>
+                <div class="value" id="stat-ai-creation">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">香蕉P图</div>
+                <div class="value" id="stat-banana-edit">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">AI写真</div>
+                <div class="value" id="stat-ai-portrait">0</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>应用场景</label>
+                    <select id="filter-application" onchange="loadTemplates()">
+                        <option value="">全部</option>
+                        <option value="banana_pro">Banana Pro</option>
+                        <option value="ai_creation">AI创作</option>
+                        <option value="banana_edit">香蕉P图</option>
+                        <option value="ai_portrait">AI写真</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>分类</label>
+                    <select id="filter-category" onchange="loadTemplates()">
+                        <option value="">全部分类</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>状态</label>
+                    <select id="filter-status" onchange="loadTemplates()">
+                        <option value="">全部状态</option>
+                        <option value="published">已发布</option>
+                        <option value="draft">草稿</option>
+                        <option value="archived">已下架</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>搜索</label>
+                    <input type="text" id="filter-search" placeholder="搜索模板名称或描述..." onkeyup="debounceSearch()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Grid -->
+        <div id="templates-container">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div class="modal" id="template-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">创建新模板</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="template-form" onsubmit="saveTemplate(event)">
+                    <input type="hidden" id="template-id">
+                    
+                    <div class="form-group">
+                        <label>模板名称 <span class="required">*</span></label>
+                        <input type="text" id="template-name" required placeholder="例如：赛博朋克城市夜景">
+                    </div>
+
+                    <div class="form-group">
+                        <label>应用场景 <span class="required">*</span> <span style="color: #999; font-size: 12px;">（可多选）</span></label>
+                        <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px; background: #f5f7fa; border-radius: 8px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+                                <input type="checkbox" class="template-application-checkbox" value="banana_pro_ai_creation" data-expands="banana_pro,ai_creation" style="width: 16px; height: 16px; cursor: pointer;">
+                                <span>Banana Pro / AI创作（模板区与AI创作广场共用）</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+                                <input type="checkbox" class="template-application-checkbox" value="banana_edit" style="width: 16px; height: 16px; cursor: pointer;">
+                                <span>AI创作广场 - 香蕉P图</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+                                <input type="checkbox" class="template-application-checkbox" value="ai_portrait" style="width: 16px; height: 16px; cursor: pointer;">
+                                <span>AI创作广场 - AI写真</span>
+                            </label>
+                        </div>
+                        <small>模板将出现在所有选中的应用场景中，建议勾选所有相关场景</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>分类 <span class="required">*</span></label>
+                        <select id="template-category" required>
+                            <option value="">请选择</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+                            <input type="checkbox" id="template-requires-image" style="width: 16px; height: 16px; cursor: pointer;">
+                            <span>需要参考图才能使用</span>
+                        </label>
+                        <small style="display: block; margin-top: 4px; color: #666;">勾选后，用户使用此模板时必须上传参考图才能正常生成。未勾选则为纯文字模板，仅需输入提示词即可。</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>风格参考图 <span style="color: #999; font-size: 12px;">（可选）</span></label>
+                        <div id="template-style-ref-area" tabindex="0" style="border: 2px dashed #e0e0e0; border-radius: 8px; padding: 20px; text-align: center; background: #fafafa; cursor: pointer; outline: none;" onclick="document.getElementById('template-style-ref-upload').click()" onpaste="handleTemplateStyleRefPaste(event)">
+                            <div id="template-style-ref-placeholder">
+                                <div style="font-size: 36px; margin-bottom: 8px;">🎨</div>
+                                <p style="margin: 0 0 4px 0; color: #666;">点击上传或粘贴图片</p>
+                                <small style="color: #999;">作为模板内置风格，生成时会自动作为参考。支持 JPG、PNG</small>
+                            </div>
+                            <div id="template-style-ref-preview" style="display: none;">
+                                <img id="template-style-ref-image" src="" alt="风格参考" style="max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: contain;">
+                                <button type="button" onclick="event.stopPropagation(); clearTemplateStyleRef();" style="margin-top: 8px; padding: 4px 12px; background: #ff4d4f; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">删除</button>
+                            </div>
+                        </div>
+                        <input type="file" id="template-style-ref-upload" accept="image/*" style="display: none;" onchange="handleTemplateStyleRefUpload(event)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>提示词内容 <span class="required">*</span></label>
+                        <textarea id="template-prompt" required placeholder="输入完整的提示词内容...&#10;&#10;例如：A futuristic cyberpunk city at night, neon lights, rain-soaked streets, flying cars, holographic advertisements, high detail, 8k resolution"></textarea>
+                        <small>提示词将作为模板的核心内容</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea id="template-description" placeholder="简要描述这个模板的特点和用途..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>缩略图</label>
+                        <div class="upload-area" id="upload-area" onclick="document.getElementById('thumbnail-upload').click()">
+                            <div id="upload-placeholder">
+                                <div style="font-size: 48px; margin-bottom: 12px;">📷</div>
+                                <p>点击上传或拖拽图片到此处</p>
+                                <small style="color: #999;">支持 JPG、PNG、WEBP 格式，建议尺寸 800x600</small>
+                            </div>
+                            <div class="upload-preview" id="upload-preview">
+                                <img id="preview-image" src="" alt="预览">
+                            </div>
+                        </div>
+                        <input type="file" id="thumbnail-upload" accept="image/*" style="display: none;" onchange="handleThumbnailUpload(event)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>标签</label>
+                        <input type="text" id="template-tags" placeholder="输入标签，用逗号分隔（例如：赛博朋克,城市,夜景）">
+                    </div>
+
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="template-status">
+                            <option value="published">已发布</option>
+                            <option value="draft">草稿</option>
+                            <option value="archived">已下架</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="template-featured">
+                            设为精选（将在首页展示）
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" type="submit" form="template-form">保存模板</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分类管理弹窗 -->
+    <div class="modal" id="category-management-modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h2>📁 分类管理</h2>
+                <button class="modal-close" onclick="closeCategoryManagement()">×</button>
+            </div>
+            <div class="cat-modal-body">
+                <div class="cat-toolbar">
+                    <span style="color: #666; font-size: 14px;">模板分类用于筛选与展示，可增删改、启用/停用。</span>
+                    <button type="button" class="btn btn-primary" onclick="openCategoryForm()" style="padding: 8px 16px; font-size: 13px;">＋ 添加分类</button>
+                </div>
+                <div id="category-list-wrap">
+                    <table class="cat-table">
+                        <thead>
+                            <tr>
+                                <th>图标</th>
+                                <th>名称</th>
+                                <th>英文名</th>
+                                <th>排序</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-list-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="cat-form-wrap" id="category-form-wrap">
+                    <h3 style="font-size: 16px; margin-bottom: 12px;" id="category-form-title">添加分类</h3>
+                    <form id="category-form" onsubmit="saveCategory(event)">
+                        <input type="hidden" id="category-id" value="">
+                        <div class="form-group">
+                            <label>分类名称 <span style="color: #ff4d4f;">*</span></label>
+                            <input type="text" id="category-name" required placeholder="例如：人物肖像">
+                        </div>
+                        <div class="form-group">
+                            <label>英文名称</label>
+                            <input type="text" id="category-name-en" placeholder="例如：Portrait">
+                        </div>
+                        <div class="form-group">
+                            <label>图标（emoji 或文字）</label>
+                            <input type="text" id="category-icon" placeholder="例如：👤">
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <textarea id="category-description" rows="2" placeholder="可选"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>排序（数字越大越靠前）</label>
+                            <input type="number" id="category-sort-order" value="0" min="0">
+                        </div>
+                        <div class="form-group" id="category-enabled-wrap" style="display: none;">
+                            <label><input type="checkbox" id="category-enabled" checked> 启用（停用后前端筛选不显示）</label>
+                        </div>
+                        <div class="cat-form-actions">
+                            <button type="submit" class="btn btn-primary" style="padding: 8px 20px;">保存</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeCategoryForm()" style="padding: 8px 20px;">取消</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 从链接导入弹窗（OpenNana 等） -->
+    <div class="modal" id="import-from-url-modal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="modal-header">
+                <h2>🔗 从链接导入模板</h2>
+                <button class="modal-close" onclick="closeImportFromUrlModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: #666; font-size: 13px; margin: 0 0 12px 0;">粘贴 OpenNana 等提示词详情页链接，自动抓取标题与中英文提示词并加入模板库。</p>
+                <div class="form-group">
+                    <label>提示词页面链接</label>
+                    <input type="url" id="import-from-url-input" placeholder="https://opennana.com/awesome-prompt-gallery/prompt-1053" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+                <div id="import-from-url-message" style="min-height: 20px; font-size: 13px; margin-top: 8px;"></div>
+                <div class="modal-footer" style="margin-top: 16px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeImportFromUrlModal()">取消</button>
+                    <button type="button" class="btn btn-primary" id="import-from-url-submit" onclick="doImportFromUrl()">导入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 标签管理弹窗 -->
+    <div class="modal" id="tag-management-modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h2>🏷️ 标签管理</h2>
+                <button class="modal-close" onclick="closeTagManagement()">×</button>
+            </div>
+            <div class="cat-modal-body">
+                <div class="cat-toolbar">
+                    <span style="color: #666; font-size: 14px;">标签用于模板筛选与展示，可增删改；模板中已填写的标签文字不受删除影响。</span>
+                    <button type="button" class="btn btn-primary" onclick="openTagForm()" style="padding: 8px 16px; font-size: 13px;">＋ 添加标签</button>
+                </div>
+                <div id="tag-list-wrap">
+                    <table class="tag-table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>英文名</th>
+                                <th>分类</th>
+                                <th>使用次数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tag-list-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="tag-form-wrap" id="tag-form-wrap">
+                    <h3 style="font-size: 16px; margin-bottom: 12px;" id="tag-form-title">添加标签</h3>
+                    <form id="tag-form" onsubmit="saveTag(event)">
+                        <input type="hidden" id="tag-id" value="">
+                        <div class="form-group">
+                            <label>标签名称 <span style="color: #ff4d4f;">*</span></label>
+                            <input type="text" id="tag-name" required placeholder="例如：赛博朋克">
+                        </div>
+                        <div class="form-group">
+                            <label>英文名称</label>
+                            <input type="text" id="tag-name-en" placeholder="例如：Cyberpunk">
+                        </div>
+                        <div class="form-group">
+                            <label>标签分类（如：风格、主题、技术）</label>
+                            <input type="text" id="tag-category" placeholder="例如：风格">
+                        </div>
+                        <div class="tag-form-actions">
+                            <button type="submit" class="btn btn-primary" style="padding: 8px 20px;">保存</button>
+                            <button type="button" class="btn btn-secondary" onclick="closeTagForm()" style="padding: 8px 20px;">取消</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 缩略图裁切弹窗（自由裁切） -->
+    <div id="tm-thumbnail-crop-modal" class="tm-crop-modal">
+        <div class="tm-crop-content">
+            <div class="tm-crop-header">
+                <h3>裁切缩略图</h3>
+                <button type="button" class="tm-crop-close" onclick="closeTmThumbnailCropModal()">&times;</button>
+            </div>
+            <div class="tm-crop-body">
+                <div class="tm-crop-preview-wrap" id="tm-crop-container">
+                    <img id="tm-crop-image" alt="预览">
+                    <div class="tm-crop-overlay">
+                        <div id="tm-crop-box" class="tm-crop-box" style="left:0;top:0;width:200px;height:200px;">
+                            <span class="tm-crop-handle nw"></span>
+                            <span class="tm-crop-handle ne"></span>
+                            <span class="tm-crop-handle sw"></span>
+                            <span class="tm-crop-handle se"></span>
+                            <span class="tm-crop-handle n"></span>
+                            <span class="tm-crop-handle s"></span>
+                            <span class="tm-crop-handle w"></span>
+                            <span class="tm-crop-handle e"></span>
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top:12px;font-size:13px;color:#666;">拖拽裁切框移动，拖拽边缘圆点调整大小（四角 1:1，四边自由）。</p>
+                <div class="tm-crop-footer">
+                    <button type="button" class="tm-crop-cancel" onclick="closeTmThumbnailCropModal()">取消</button>
+                    <button type="button" class="tm-crop-confirm" onclick="confirmTmThumbnailCrop()">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentPage = 1;
+        let pageSize = 24;
+        let totalPages = 1;
+        let searchTimeout = null;
+        let categories = [];
+        let tags = [];
+        let currentTemplateId = null;
+        let uploadedThumbnail = null;
+        let uploadedTemplateStyleRef = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            loadTags();
+            loadTemplates();
+            setupDragDrop();
+        });
+
+        // 加载分类列表（仅启用，用于筛选和表单）
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/categories');
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    categories = result.data;
+                    updateCategorySelects();
+                }
+            } catch (error) {
+                console.error('加载分类失败:', error);
+            }
+        }
+
+        // ========== 分类管理 ==========
+        function openCategoryManagement() {
+            document.getElementById('category-management-modal').classList.add('active');
+            document.getElementById('category-form-wrap').classList.remove('show');
+            loadCategoriesForManagement();
+        }
+
+        function closeCategoryManagement() {
+            document.getElementById('category-management-modal').classList.remove('active');
+        }
+
+        async function loadCategoriesForManagement() {
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/categories?includeDisabled=1');
+                const result = await response.json();
+                if (result.success && result.data) {
+                    renderCategoryList(result.data);
+                } else {
+                    document.getElementById('category-list-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">加载失败</td></tr>';
+                }
+            } catch (error) {
+                console.error('加载分类列表失败:', error);
+                document.getElementById('category-list-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">加载失败</td></tr>';
+            }
+        }
+
+        function renderCategoryList(list) {
+            const tbody = document.getElementById('category-list-tbody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无分类，点击「添加分类」创建</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(cat => `
+                <tr>
+                    <td class="cat-icon">${cat.icon || '—'}</td>
+                    <td>${escapeHtml(cat.name)}</td>
+                    <td>${escapeHtml(cat.name_en || '—')}</td>
+                    <td>${cat.sort_order != null ? cat.sort_order : 0}</td>
+                    <td><span class="cat-status ${cat.is_enabled === 1 ? 'cat-status-enabled' : 'cat-status-disabled'}">${cat.is_enabled === 1 ? '启用' : '停用'}</span></td>
+                    <td class="cat-actions">
+                        <button type="button" class="cat-edit-btn" onclick="openCategoryForm(${cat.id})">编辑</button>
+                        <button type="button" class="cat-del-btn" data-cat-id="${cat.id}" data-cat-name="${escapeHtml(cat.name)}" onclick="deleteCategory(this)">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function openCategoryForm(categoryId) {
+            const wrap = document.getElementById('category-form-wrap');
+            const title = document.getElementById('category-form-title');
+            const enabledWrap = document.getElementById('category-enabled-wrap');
+            wrap.classList.add('show');
+            document.getElementById('category-id').value = '';
+            document.getElementById('category-name').value = '';
+            document.getElementById('category-name-en').value = '';
+            document.getElementById('category-icon').value = '';
+            document.getElementById('category-description').value = '';
+            document.getElementById('category-sort-order').value = '0';
+            document.getElementById('category-enabled').checked = true;
+            enabledWrap.style.display = 'none';
+            if (categoryId) {
+                title.textContent = '编辑分类';
+                try {
+                    const res = await fetch('/api/admin/banana-pro/templates/categories?includeDisabled=1');
+                    const data = await res.json();
+                    const list = data.success ? data.data : [];
+                    const full = list.find(c => c.id == categoryId);
+                    if (full) {
+                        document.getElementById('category-id').value = full.id;
+                        document.getElementById('category-name').value = full.name || '';
+                        document.getElementById('category-name-en').value = full.name_en || '';
+                        document.getElementById('category-icon').value = full.icon || '';
+                        document.getElementById('category-description').value = full.description || '';
+                        document.getElementById('category-sort-order').value = full.sort_order != null ? full.sort_order : 0;
+                        document.getElementById('category-enabled').checked = full.is_enabled === 1;
+                        enabledWrap.style.display = 'block';
+                    }
+                } catch (e) { console.error(e); }
+            } else {
+                title.textContent = '添加分类';
+            }
+        }
+
+        function closeCategoryForm() {
+            document.getElementById('category-form-wrap').classList.remove('show');
+        }
+
+        async function saveCategory(event) {
+            event.preventDefault();
+            const id = document.getElementById('category-id').value;
+            const name = document.getElementById('category-name').value.trim();
+            const name_en = document.getElementById('category-name-en').value.trim() || null;
+            const icon = document.getElementById('category-icon').value.trim() || null;
+            const description = document.getElementById('category-description').value.trim() || null;
+            const sort_order = parseInt(document.getElementById('category-sort-order').value) || 0;
+            const is_enabled = document.getElementById('category-enabled').checked ? 1 : 0;
+            const url = id ? `/api/admin/banana-pro/templates/categories/update/${id}` : '/api/admin/banana-pro/templates/categories';
+            const method = id ? 'PUT' : 'POST';
+            const body = id ? { name, name_en, icon, description, sort_order, is_enabled } : { name, name_en, icon, description, sort_order };
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeCategoryForm();
+                    loadCategoriesForManagement();
+                    loadCategories();
+                    if (typeof showToast === 'function') showToast(id ? '分类已更新' : '分类已添加', 'success');
+                } else {
+                    if (typeof showToast === 'function') showToast(data.error || '保存失败', 'error'); else alert(data.error || '保存失败');
+                }
+            } catch (e) {
+                console.error(e);
+                if (typeof showToast === 'function') showToast('网络错误', 'error'); else alert('网络错误');
+            }
+        }
+
+        async function deleteCategory(btnOrId) {
+            const id = typeof btnOrId === 'object' ? btnOrId.dataset.catId : btnOrId;
+            const name = typeof btnOrId === 'object' ? (btnOrId.dataset.catName || '') : '';
+            if (!confirm(`确定要删除分类「${name}」吗？\n\n使用该分类的模板将变为未分类。`)) return;
+            try {
+                const res = await fetch(`/api/admin/banana-pro/templates/categories/${id}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadCategoriesForManagement();
+                    loadCategories();
+                    if (typeof showToast === 'function') showToast('已删除', 'success'); else alert('已删除');
+                } else {
+                    if (typeof showToast === 'function') showToast(data.error || '删除失败', 'error'); else alert(data.error || '删除失败');
+                }
+            } catch (e) {
+                console.error(e);
+                if (typeof showToast === 'function') showToast('网络错误', 'error'); else alert('网络错误');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ========== 标签管理 ==========
+        function openTagManagement() {
+            document.getElementById('tag-management-modal').classList.add('active');
+            document.getElementById('tag-form-wrap').classList.remove('show');
+            loadTagsForManagement();
+        }
+
+        function closeTagManagement() {
+            document.getElementById('tag-management-modal').classList.remove('active');
+        }
+
+        // ========== 从链接导入（OpenNana） ==========
+        function openImportFromUrlModal() {
+            document.getElementById('import-from-url-input').value = '';
+            document.getElementById('import-from-url-message').textContent = '';
+            document.getElementById('import-from-url-message').className = '';
+            document.getElementById('import-from-url-submit').disabled = false;
+            document.getElementById('import-from-url-submit').textContent = '导入';
+            document.getElementById('import-from-url-modal').classList.add('active');
+        }
+
+        function closeImportFromUrlModal() {
+            document.getElementById('import-from-url-modal').classList.remove('active');
+        }
+
+        async function doImportFromUrl() {
+            const input = document.getElementById('import-from-url-input');
+            const msgEl = document.getElementById('import-from-url-message');
+            const btn = document.getElementById('import-from-url-submit');
+            const url = (input.value || '').trim();
+            if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
+                msgEl.textContent = '请粘贴有效的链接（如 https://opennana.com/awesome-prompt-gallery/prompt-xxx）';
+                msgEl.style.color = '#ff4d4f';
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = '导入中…';
+            msgEl.textContent = '';
+            msgEl.style.color = '';
+            try {
+                const res = await fetch('/api/admin/banana-pro/templates/import-from-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + (localStorage.getItem('auth_token') || '')
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msgEl.textContent = '已导入：「' + (data.template && data.template.name ? data.template.name : '') + '」';
+                    msgEl.style.color = '#52c41a';
+                    input.value = '';
+                    loadTemplates();
+                    if (typeof loadStats === 'function') loadStats();
+                    setTimeout(closeImportFromUrlModal, 1500);
+                } else {
+                    msgEl.textContent = data.error || '导入失败';
+                    msgEl.style.color = '#ff4d4f';
+                }
+            } catch (e) {
+                msgEl.textContent = '请求失败：' + (e.message || '网络错误');
+                msgEl.style.color = '#ff4d4f';
+            }
+            btn.disabled = false;
+            btn.textContent = '导入';
+        }
+
+        let tagManagementList = [];
+
+        async function loadTagsForManagement() {
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/tags');
+                const result = await response.json();
+                if (result.success && result.data) {
+                    tagManagementList = result.data;
+                    renderTagList(result.data);
+                } else {
+                    document.getElementById('tag-list-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">加载失败</td></tr>';
+                }
+            } catch (error) {
+                console.error('加载标签列表失败:', error);
+                document.getElementById('tag-list-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">加载失败</td></tr>';
+            }
+        }
+
+        function renderTagList(list) {
+            const tbody = document.getElementById('tag-list-tbody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;">暂无标签，点击「添加标签」创建</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(tag => `
+                <tr>
+                    <td>${escapeHtml(tag.name)}</td>
+                    <td>${escapeHtml(tag.name_en || '—')}</td>
+                    <td>${escapeHtml(tag.category || '—')}</td>
+                    <td>${tag.usage_count != null ? tag.usage_count : 0}</td>
+                    <td class="tag-actions">
+                        <button type="button" class="tag-edit-btn" onclick="openTagForm(${tag.id})">编辑</button>
+                        <button type="button" class="tag-del-btn" data-tag-id="${tag.id}" data-tag-name="${escapeHtml(tag.name)}" onclick="deleteTag(this)">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openTagForm(tagId) {
+            const wrap = document.getElementById('tag-form-wrap');
+            const title = document.getElementById('tag-form-title');
+            wrap.classList.add('show');
+            document.getElementById('tag-id').value = '';
+            document.getElementById('tag-name').value = '';
+            document.getElementById('tag-name-en').value = '';
+            document.getElementById('tag-category').value = '';
+            if (tagId) {
+                title.textContent = '编辑标签';
+                const tag = tagManagementList.find(t => t.id == tagId);
+                if (tag) {
+                    document.getElementById('tag-id').value = tag.id;
+                    document.getElementById('tag-name').value = tag.name || '';
+                    document.getElementById('tag-name-en').value = tag.name_en || '';
+                    document.getElementById('tag-category').value = tag.category || '';
+                }
+            } else {
+                title.textContent = '添加标签';
+            }
+        }
+
+        function closeTagForm() {
+            document.getElementById('tag-form-wrap').classList.remove('show');
+        }
+
+        async function saveTag(event) {
+            event.preventDefault();
+            const id = document.getElementById('tag-id').value;
+            const name = document.getElementById('tag-name').value.trim();
+            const name_en = document.getElementById('tag-name-en').value.trim() || null;
+            const category = document.getElementById('tag-category').value.trim() || null;
+            const url = id ? `/api/admin/banana-pro/templates/tags/${id}` : '/api/admin/banana-pro/templates/tags';
+            const method = id ? 'PUT' : 'POST';
+            const body = { name, name_en, category };
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeTagForm();
+                    loadTagsForManagement();
+                    loadTags();
+                    if (typeof showToast === 'function') showToast(id ? '标签已更新' : '标签已添加', 'success');
+                } else {
+                    if (typeof showToast === 'function') showToast(data.error || '保存失败', 'error'); else alert(data.error || '保存失败');
+                }
+            } catch (e) {
+                console.error(e);
+                if (typeof showToast === 'function') showToast('网络错误', 'error'); else alert('网络错误');
+            }
+        }
+
+        async function deleteTag(btnOrId) {
+            const id = typeof btnOrId === 'object' ? btnOrId.dataset.tagId : btnOrId;
+            const name = typeof btnOrId === 'object' ? (btnOrId.dataset.tagName || '') : '';
+            if (!confirm(`确定要删除标签「${name}」吗？\n\n模板中已填写的该标签文字不会改变，仅从标签列表中移除。`)) return;
+            try {
+                const res = await fetch(`/api/admin/banana-pro/templates/tags/${id}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadTagsForManagement();
+                    loadTags();
+                    if (typeof showToast === 'function') showToast('已删除', 'success'); else alert('已删除');
+                } else {
+                    if (typeof showToast === 'function') showToast(data.error || '删除失败', 'error'); else alert(data.error || '删除失败');
+                }
+            } catch (e) {
+                console.error(e);
+                if (typeof showToast === 'function') showToast('网络错误', 'error'); else alert('网络错误');
+            }
+        }
+
+        // 更新分类下拉框
+        function updateCategorySelects() {
+            const filterSelect = document.getElementById('filter-category');
+            const formSelect = document.getElementById('template-category');
+            
+            [filterSelect, formSelect].forEach(select => {
+                const currentValue = select.value;
+                const isFilter = select.id === 'filter-category';
+                
+                select.innerHTML = isFilter ? '<option value="">全部分类</option>' : '<option value="">请选择</option>';
+                
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = `${cat.icon || ''} ${cat.name}`;
+                    select.appendChild(option);
+                });
+                
+                select.value = currentValue;
+            });
+        }
+
+        // 加载标签列表
+        async function loadTags() {
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/tags');
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    tags = result.data;
+                }
+            } catch (error) {
+                console.error('加载标签失败:', error);
+            }
+        }
+
+        // 加载模板列表
+        async function loadTemplates() {
+            const container = document.getElementById('templates-container');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const application = document.getElementById('filter-application').value;
+                const category = document.getElementById('filter-category').value;
+                const status = document.getElementById('filter-status').value;
+                const search = document.getElementById('filter-search').value;
+
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    pageSize: pageSize,
+                    ...(application && { application_type: application }),
+                    ...(category && { category: category }),
+                    ...(status && { status: status }),
+                    ...(search && { search: search })
+                });
+
+                const response = await fetch(`/api/admin/banana-pro/templates?${params}`);
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    displayTemplates(result.data);
+                    updateStats(result.stats);
+                    updatePagination(result.pagination);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('加载模板失败:', error);
+                showError('加载失败，请刷新页面重试');
+            }
+        }
+
+        // 显示模板列表
+        function displayTemplates(templates) {
+            const container = document.getElementById('templates-container');
+            
+            if (!templates || templates.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'templates-grid';
+
+            templates.forEach(template => {
+                const card = createTemplateCard(template);
+                grid.appendChild(card);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(grid);
+        }
+
+        // 创建模板卡片
+        function createTemplateCard(template) {
+            const card = document.createElement('div');
+            card.className = 'template-card';
+            card.onclick = () => viewTemplate(template.id);
+
+            const appTypeMap = {
+                'banana_pro': { label: 'Banana Pro', class: 'banana-pro' },
+                'ai_creation': { label: 'AI创作', class: 'ai-creation' },
+                'banana_edit': { label: '香蕉P图', class: 'banana-edit' },
+                'ai_portrait': { label: 'AI写真', class: 'ai-portrait' }
+            };
+
+            const appType = appTypeMap[template.application_type] || appTypeMap['banana_pro'];
+
+            card.innerHTML = `
+                <div class="template-thumbnail">
+                    ${template.thumbnail_url ? 
+                        `<img src="${template.thumbnail_url}" alt="${template.name}" onerror="this.style.display='none'">` :
+                        '<div class="placeholder">🎨</div>'
+                    }
+                    <div class="template-badge badge-${appType.class}">${appType.label}</div>
+                </div>
+                <div class="template-content">
+                    <div class="template-title">${template.name}</div>
+                    <div class="template-description">${template.description || '暂无描述'}</div>
+                    <div class="template-tags">
+                        ${(template.tags || []).slice(0, 3).map(tag => 
+                            `<span class="tag">${tag}</span>`
+                        ).join('')}
+                    </div>
+                    <div class="template-stats">
+                        <div class="template-stat">
+                            <span>👁️</span>
+                            <span>${template.view_count || 0}</span>
+                        </div>
+                        <div class="template-stat">
+                            <span>⭐</span>
+                            <span>${template.rating_avg || 0}</span>
+                        </div>
+                        <div class="template-stat">
+                            <span>💾</span>
+                            <span>${template.usage_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="template-actions">
+                    <button class="action-btn edit-btn" onclick="editTemplate(${template.id})">
+                        编辑
+                    </button>
+                    <button class="action-btn delete-btn" onclick="deleteTemplate(${template.id})">
+                        删除
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // 显示空状态
+        function showEmptyState() {
+            const container = document.getElementById('templates-container');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <p>暂无模板</p>
+                    <button class="btn btn-primary" onclick="openCreateModal()">创建第一个模板</button>
+                </div>
+            `;
+        }
+
+        // 更新统计数据
+        function updateStats(stats) {
+            if (!stats) return;
+            
+            document.getElementById('stat-total').textContent = stats.total || 0;
+            document.getElementById('stat-banana-pro').textContent = stats.banana_pro || 0;
+            document.getElementById('stat-ai-creation').textContent = stats.ai_creation || 0;
+            document.getElementById('stat-banana-edit').textContent = stats.banana_edit || 0;
+            document.getElementById('stat-ai-portrait').textContent = stats.ai_portrait || 0;
+        }
+
+        // 更新分页
+        function updatePagination(pagination) {
+            if (!pagination) return;
+            
+            totalPages = pagination.totalPages || 1;
+            const paginationEl = document.getElementById('pagination');
+            paginationEl.innerHTML = '';
+
+            // 上一页
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '上一页';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    loadTemplates();
+                }
+            };
+            paginationEl.appendChild(prevBtn);
+
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (
+                    i === 1 || 
+                    i === totalPages || 
+                    (i >= currentPage - 2 && i <= currentPage + 2)
+                ) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.textContent = i;
+                    pageBtn.className = i === currentPage ? 'active' : '';
+                    pageBtn.onclick = () => {
+                        currentPage = i;
+                        loadTemplates();
+                    };
+                    paginationEl.appendChild(pageBtn);
+                } else if (
+                    i === currentPage - 3 || 
+                    i === currentPage + 3
+                ) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px';
+                    paginationEl.appendChild(ellipsis);
+                }
+            }
+
+            // 下一页
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '下一页';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    loadTemplates();
+                }
+            };
+            paginationEl.appendChild(nextBtn);
+        }
+
+        // 防抖搜索
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentPage = 1;
+                loadTemplates();
+            }, 500);
+        }
+
+        // 打开创建模态框
+        function openCreateModal() {
+            currentTemplateId = null;
+            document.getElementById('modal-title').textContent = '创建新模板';
+            document.getElementById('template-form').reset();
+            document.getElementById('template-id').value = '';
+            resetUploadArea();
+            clearTemplateStyleRef();
+            document.getElementById('template-modal').classList.add('active');
+        }
+
+        // 编辑模板
+        async function editTemplate(id) {
+            try {
+                const response = await fetch(`/api/admin/banana-pro/templates/${id}`);
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    const template = result.data;
+                    currentTemplateId = id;
+                    
+                    document.getElementById('modal-title').textContent = '编辑模板';
+                    document.getElementById('template-id').value = template.id;
+                    document.getElementById('template-name').value = template.name;
+                    
+                    // 加载应用场景（支持多选）
+                    const checkboxes = document.querySelectorAll('.template-application-checkbox');
+                    checkboxes.forEach(cb => cb.checked = false); // 先清空
+                    
+                    let appTypes = template.application_types;
+                    if (typeof appTypes === 'string') {
+                        try {
+                            appTypes = JSON.parse(appTypes);
+                        } catch (e) {
+                            appTypes = [template.application_type || 'banana_pro'];
+                        }
+                    }
+                    if (!Array.isArray(appTypes)) {
+                        appTypes = [template.application_type || 'banana_pro'];
+                    }
+                    
+                    checkboxes.forEach(cb => {
+                        const expands = cb.getAttribute('data-expands');
+                        if (expands) {
+                            // 合并项：任一展开值存在即勾选
+                            const vals = expands.split(',').map(v => v.trim());
+                            cb.checked = vals.some(v => appTypes.includes(v));
+                        } else if (appTypes.includes(cb.value)) {
+                            cb.checked = true;
+                        }
+                    });
+                    
+                    document.getElementById('template-category').value = template.category || '';
+                    document.getElementById('template-requires-image').checked = !!template.data?.requiresImage;
+                    document.getElementById('template-prompt').value = template.data?.prompt || '';
+                    document.getElementById('template-description').value = template.description || '';
+                    document.getElementById('template-tags').value = (template.tags || []).join(', ');
+                    document.getElementById('template-status').value = template.status || 'published';
+                    document.getElementById('template-featured').checked = template.is_featured === 1;
+                    
+                    if (template.thumbnail_url) {
+                        showPreview(template.thumbnail_url);
+                    } else {
+                        resetUploadArea();
+                    }
+                    
+                    // 加载风格参考图
+                    const styleRef = template.data?.styleReferenceImage;
+                    if (styleRef) {
+                        uploadedTemplateStyleRef = styleRef;
+                        document.getElementById('template-style-ref-placeholder').style.display = 'none';
+                        document.getElementById('template-style-ref-preview').style.display = 'block';
+                        document.getElementById('template-style-ref-image').src = styleRef;
+                    } else {
+                        clearTemplateStyleRef();
+                    }
+                    
+                    document.getElementById('template-modal').classList.add('active');
+                }
+            } catch (error) {
+                console.error('加载模板失败:', error);
+                showError('加载模板失败');
+            }
+        }
+
+        // 查看模板详情
+        function viewTemplate(id) {
+            editTemplate(id);
+        }
+
+        // 删除模板
+        async function deleteTemplate(id) {
+            if (!confirm('确定要删除这个模板吗？此操作不可撤销。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/banana-pro/templates/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess('模板已删除');
+                    loadTemplates();
+                } else {
+                    showError(result.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除模板失败:', error);
+                showError('删除失败');
+            }
+        }
+
+        // 保存模板
+        async function saveTemplate(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('template-id').value;
+            const name = document.getElementById('template-name').value;
+            
+            // 收集所有选中的应用场景（合并项 banana_pro_ai_creation 展开为 banana_pro + ai_creation）
+            const applicationTypes = [];
+            document.querySelectorAll('.template-application-checkbox:checked').forEach(cb => {
+                const expands = cb.getAttribute('data-expands');
+                if (expands) {
+                    expands.split(',').forEach(v => applicationTypes.push(v.trim()));
+                } else {
+                    applicationTypes.push(cb.value);
+                }
+            });
+            
+            // 验证至少选择一个场景
+            if (applicationTypes.length === 0) {
+                showError('请至少选择一个应用场景');
+                return;
+            }
+            
+            const category = document.getElementById('template-category').value;
+            const prompt = document.getElementById('template-prompt').value;
+            const description = document.getElementById('template-description').value;
+            const tagsInput = document.getElementById('template-tags').value;
+            const status = document.getElementById('template-status').value;
+            const isFeatured = document.getElementById('template-featured').checked;
+
+            const tags = tagsInput.split(',').map(t => t.trim()).filter(t => t);
+
+            const requiresImage = document.getElementById('template-requires-image').checked;
+            const templateData = {
+                name,
+                application_type: applicationTypes[0], // 保留第一个作为主场景（向后兼容）
+                application_types: applicationTypes, // 新增：支持多个场景
+                category,
+                description,
+                data: { prompt, requiresImage, styleReferenceImage: uploadedTemplateStyleRef || null },
+                tags,
+                status,
+                is_featured: isFeatured ? 1 : 0
+            };
+            // 仅在有新上传缩略图时传递 thumbnail_url，避免编辑时用 null 覆盖已有缩略图
+            if (uploadedThumbnail !== undefined && uploadedThumbnail !== null) {
+                templateData.thumbnail_url = uploadedThumbnail;
+            } else if (!id) {
+                templateData.thumbnail_url = null;
+            }
+
+            try {
+                const url = id ? 
+                    `/api/admin/banana-pro/templates/${id}` : 
+                    '/api/admin/banana-pro/templates';
+                
+                const method = id ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+                    },
+                    body: JSON.stringify(templateData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess(id ? '模板已更新' : '模板已创建');
+                    closeModal();
+                    loadTemplates();
+                } else {
+                    showError(result.message || '保存失败');
+                }
+            } catch (error) {
+                console.error('保存模板失败:', error);
+                showError('保存失败');
+            }
+        }
+
+        // 缩略图裁切状态
+        let tmCropFile = null;
+        let tmCropState = { image: null, imageWidth: 0, imageHeight: 0, displayWidth: 0, displayHeight: 0, cropBox: { x: 0, y: 0, width: 0, height: 0 } };
+        let tmCropInteraction = { isDragging: false, isResizing: false, dragStartX: 0, dragStartY: 0, cropStartX: 0, cropStartY: 0, cropStartWidth: 0, cropStartHeight: 0, resizeHandle: null };
+
+        function showTmThumbnailCropModal(file) {
+            tmCropFile = file;
+            const img = document.getElementById('tm-crop-image');
+            const modal = document.getElementById('tm-thumbnail-crop-modal');
+            if (!img || !modal) return;
+            modal.classList.add('active');
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                img.src = e.target.result;
+                img.onload = () => {
+                    tmCropState.image = img;
+                    setTimeout(() => {
+                        const r = img.getBoundingClientRect();
+                        tmCropState.displayWidth = r.width;
+                        tmCropState.displayHeight = r.height;
+                        tmCropState.imageWidth = img.naturalWidth;
+                        tmCropState.imageHeight = img.naturalHeight;
+                        const s = Math.min(tmCropState.displayWidth * 0.8, tmCropState.displayHeight * 0.8);
+                        tmCropState.cropBox = { x: (tmCropState.displayWidth - s) / 2, y: (tmCropState.displayHeight - s) / 2, width: s, height: s };
+                        updateTmCropBoxDisplay();
+                        setupTmCropInteraction();
+                    }, 50);
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function closeTmThumbnailCropModal() {
+            const modal = document.getElementById('tm-thumbnail-crop-modal');
+            if (modal) modal.classList.remove('active');
+            tmCropFile = null;
+            document.getElementById('thumbnail-upload').value = '';
+        }
+
+        function updateTmCropBoxDisplay() {
+            const box = document.getElementById('tm-crop-box');
+            const img = document.getElementById('tm-crop-image');
+            const container = document.getElementById('tm-crop-container');
+            if (!box || !img || !container) return;
+            const imgRect = img.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            const ox = imgRect.left - containerRect.left, oy = imgRect.top - containerRect.top;
+            box.style.left = (ox + tmCropState.cropBox.x) + 'px';
+            box.style.top = (oy + tmCropState.cropBox.y) + 'px';
+            box.style.width = tmCropState.cropBox.width + 'px';
+            box.style.height = tmCropState.cropBox.height + 'px';
+        }
+
+        function constrainTmCropBox() {
+            const box = tmCropState.cropBox;
+            const minSize = 30;
+            if (box.x < 0) box.x = 0;
+            if (box.y < 0) box.y = 0;
+            if (box.width > tmCropState.displayWidth) box.width = tmCropState.displayWidth;
+            if (box.height > tmCropState.displayHeight) box.height = tmCropState.displayHeight;
+            if (box.width < minSize) box.width = minSize;
+            if (box.height < minSize) box.height = minSize;
+            if (box.x + box.width > tmCropState.displayWidth) box.x = Math.max(0, tmCropState.displayWidth - box.width);
+            if (box.y + box.height > tmCropState.displayHeight) box.y = Math.max(0, tmCropState.displayHeight - box.height);
+        }
+
+        function resizeTmCropBox(handle, deltaX, deltaY) {
+            const box = tmCropState.cropBox;
+            const minSize = 30;
+            const sx = tmCropInteraction.cropStartX, sy = tmCropInteraction.cropStartY;
+            const sw = tmCropInteraction.cropStartWidth, sh = tmCropInteraction.cropStartHeight;
+            if (handle === 'nw') { const s = Math.max(minSize, Math.min(sw - deltaX, sh - deltaY)); box.width = s; box.height = s; box.x = sx + sw - s; box.y = sy + sh - s; }
+            else if (handle === 'ne') { const s = Math.max(minSize, Math.min(sw + deltaX, sh - deltaY)); box.width = s; box.height = s; box.y = sy + sh - s; }
+            else if (handle === 'sw') { const s = Math.max(minSize, Math.min(sw - deltaX, sh + deltaY)); box.width = s; box.height = s; box.x = sx + sw - s; }
+            else if (handle === 'se') { const s = Math.max(minSize, Math.min(sw + deltaX, sh + deltaY)); box.width = s; box.height = s; }
+            else if (handle === 'n') { box.height = Math.max(minSize, sh - deltaY); box.y = sy + sh - box.height; }
+            else if (handle === 's') { box.height = Math.max(minSize, sh + deltaY); }
+            else if (handle === 'w') { box.width = Math.max(minSize, sw - deltaX); box.x = sx + sw - box.width; }
+            else if (handle === 'e') { box.width = Math.max(minSize, sw + deltaX); }
+            constrainTmCropBox();
+            updateTmCropBoxDisplay();
+        }
+
+        function setupTmCropInteraction() {
+            const cropBox = document.getElementById('tm-crop-box');
+            if (!cropBox || cropBox.dataset.tmCropBound === 'true') return;
+            cropBox.dataset.tmCropBound = 'true';
+            cropBox.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('tm-crop-handle')) return;
+                tmCropInteraction.isDragging = true;
+                tmCropInteraction.dragStartX = e.clientX;
+                tmCropInteraction.dragStartY = e.clientY;
+                tmCropInteraction.cropStartX = tmCropState.cropBox.x;
+                tmCropInteraction.cropStartY = tmCropState.cropBox.y;
+                e.preventDefault();
+                e.stopPropagation();
+            });
+            cropBox.querySelectorAll('.tm-crop-handle').forEach((handle) => {
+                handle.addEventListener('mousedown', (e) => {
+                    tmCropInteraction.isResizing = true;
+                    tmCropInteraction.resizeHandle = ['nw','ne','sw','se','n','s','w','e'].find(c => handle.classList.contains(c));
+                    tmCropInteraction.dragStartX = e.clientX;
+                    tmCropInteraction.dragStartY = e.clientY;
+                    tmCropInteraction.cropStartX = tmCropState.cropBox.x;
+                    tmCropInteraction.cropStartY = tmCropState.cropBox.y;
+                    tmCropInteraction.cropStartWidth = tmCropState.cropBox.width;
+                    tmCropInteraction.cropStartHeight = tmCropState.cropBox.height;
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (tmCropInteraction.isDragging) {
+                    tmCropState.cropBox.x = tmCropInteraction.cropStartX + (e.clientX - tmCropInteraction.dragStartX);
+                    tmCropState.cropBox.y = tmCropInteraction.cropStartY + (e.clientY - tmCropInteraction.dragStartY);
+                    constrainTmCropBox();
+                    updateTmCropBoxDisplay();
+                } else if (tmCropInteraction.isResizing) {
+                    const img = document.getElementById('tm-crop-image');
+                    if (img) {
+                        const r = img.getBoundingClientRect();
+                        const scaleX = tmCropState.displayWidth / r.width;
+                        const scaleY = tmCropState.displayHeight / r.height;
+                        resizeTmCropBox(tmCropInteraction.resizeHandle, (e.clientX - tmCropInteraction.dragStartX) * scaleX, (e.clientY - tmCropInteraction.dragStartY) * scaleY);
+                    }
+                }
+            });
+            document.addEventListener('mouseup', () => {
+                tmCropInteraction.isDragging = false;
+                tmCropInteraction.isResizing = false;
+                tmCropInteraction.resizeHandle = null;
+            });
+        }
+
+        async function confirmTmThumbnailCrop() {
+            if (!tmCropState.image || !tmCropFile) return;
+            const scaleX = tmCropState.imageWidth / tmCropState.displayWidth;
+            const scaleY = tmCropState.imageHeight / tmCropState.displayHeight;
+            const x = tmCropState.cropBox.x * scaleX;
+            const y = tmCropState.cropBox.y * scaleY;
+            const w = Math.max(1, Math.floor(tmCropState.cropBox.width * scaleX));
+            const h = Math.max(1, Math.floor(tmCropState.cropBox.height * scaleY));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(tmCropState.image, x, y, w, h, 0, 0, w, h);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+            if (!blob) { showError('裁切失败'); return; }
+            const fileName = tmCropFile.name || 'thumbnail.jpg';
+            closeTmThumbnailCropModal();
+            try {
+                const formData = new FormData();
+                formData.append('thumbnail', blob, fileName);
+                const response = await fetch('/api/admin/banana-pro/templates/upload-thumbnail', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('auth_token')}` },
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success && result.data) {
+                    uploadedThumbnail = result.data.url;
+                    showPreview(result.data.url);
+                    showSuccess('缩略图已上传');
+                } else {
+                    showError(result.message || '上传失败');
+                }
+            } catch (error) {
+                console.error('上传缩略图失败:', error);
+                showError('上传失败');
+            }
+        }
+
+        // 处理缩略图上传：先进入裁切
+        function handleThumbnailUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showError('请上传图片文件');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showError('图片大小不能超过5MB');
+                return;
+            }
+            showTmThumbnailCropModal(file);
+        }
+
+        // 显示预览
+        function showPreview(url) {
+            document.getElementById('upload-placeholder').style.display = 'none';
+            document.getElementById('upload-preview').classList.add('active');
+            document.getElementById('preview-image').src = url;
+        }
+
+        // 重置上传区域
+        function resetUploadArea() {
+            document.getElementById('upload-placeholder').style.display = 'block';
+            document.getElementById('upload-preview').classList.remove('active');
+            document.getElementById('preview-image').src = '';
+            document.getElementById('thumbnail-upload').value = '';
+            uploadedThumbnail = null;
+        }
+
+        function handleTemplateStyleRefUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            if (file.size > 5 * 1024 * 1024) {
+                alert('风格参考图不能超过5MB');
+                return;
+            }
+            setTemplateStyleRefFromFile(file);
+        }
+        function handleTemplateStyleRefPaste(event) {
+            const items = event.clipboardData?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') === -1) continue;
+                event.preventDefault();
+                const file = items[i].getAsFile();
+                if (!file) continue;
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('风格参考图不能超过5MB');
+                    return;
+                }
+                setTemplateStyleRefFromFile(file);
+                break;
+            }
+        }
+        function setTemplateStyleRefFromFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedTemplateStyleRef = e.target.result;
+                document.getElementById('template-style-ref-placeholder').style.display = 'none';
+                document.getElementById('template-style-ref-preview').style.display = 'block';
+                document.getElementById('template-style-ref-image').src = uploadedTemplateStyleRef;
+            };
+            reader.readAsDataURL(file);
+        }
+        function clearTemplateStyleRef() {
+            uploadedTemplateStyleRef = null;
+            document.getElementById('template-style-ref-placeholder').style.display = 'block';
+            document.getElementById('template-style-ref-preview').style.display = 'none';
+            document.getElementById('template-style-ref-image').src = '';
+            const el = document.getElementById('template-style-ref-upload');
+            if (el) el.value = '';
+        }
+
+        // 设置拖拽上传
+        function setupDragDrop() {
+            const uploadArea = document.getElementById('upload-area');
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    document.getElementById('thumbnail-upload').files = files;
+                    handleThumbnailUpload({ target: { files } });
+                }
+            });
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('template-modal').classList.remove('active');
+        }
+
+        // 显示成功提示
+        function showSuccess(message) {
+            showToast(message, 'success');
+        }
+
+        // 显示错误提示
+        function showError(message) {
+            showToast(message, 'error');
+        }
+
+        // 显示提示
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} active`;
+            
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+    </script>
+
+    <!-- 检测是否在 iframe 中并调整显示 -->
+    <script>
+        (function() {
+            // 检测是否在 iframe 中
+            const isInIframe = window.self !== window.top;
+            
+            if (isInIframe) {
+                console.log('📱 检测到在 iframe 中运行，调整显示模式...');
+                
+                // 完全隐藏整个 header（包括标题和按钮）
+                const header = document.querySelector('.header');
+                if (header) {
+                    header.style.display = 'none';
+                    console.log('✅ 已隐藏header');
+                }
+                
+                // 调整容器样式以适应iframe
+                const container = document.querySelector('.container');
+                if (container) {
+                    container.style.maxWidth = '100%';
+                    container.style.padding = '20px';
+                    container.style.margin = '0';
+                    container.style.background = 'transparent';
+                }
+                
+                // 调整body样式 - 消除多余滚动条
+                document.body.style.overflow = 'hidden';
+                document.body.style.height = '100%';
+                document.body.style.margin = '0';
+                document.body.style.padding = '0';
+                
+                // 调整html样式
+                document.documentElement.style.overflow = 'hidden';
+                document.documentElement.style.height = '100%';
+                
+                console.log('✅ iframe 嵌入模式已启用');
+                
+                // 监听来自父页面的消息
+                window.addEventListener('message', function(event) {
+                    if (event.data && event.data.action === 'openCreateModal') {
+                        console.log('📩 收到创建模板请求');
+                        if (typeof openCreateModal === 'function') {
+                            openCreateModal();
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

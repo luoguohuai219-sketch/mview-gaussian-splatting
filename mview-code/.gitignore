@@ -1,0 +1,87 @@
+# Node modules
+node_modules/
+
+# 日志文件
+logs/
+*.log
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build files
+dist/
+build/
+
+# Temporary files
+*.tmp
+.cache/
+
+# Backup files
+*.bak
+*~
+
+# Test files
+test_*.ply
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# 部署一键脚本生成（含密钥，勿提交）
+deploy-output/
+
+# Docker volumes data
+mysql_data/
+redis_data/
+minio_data/
+minio-data/
+
+# IDE
+*.code-workspace
+
+# OS files
+.DS_Store
+desktop.ini
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.cache
+
+# Generated thumbnails
+thumbnails/
+
+# 提示词指南刷新脚本生成的备份（可重新运行 npm run prompt-guide:refresh 生成）
+config/nano-banana-prompt-guide-backup.json
+
+# Tripo 网页自动化（登录状态与输出）
+.tripo-auth-state.json
+tripo-output/
+
+# 根目录临时/无用文件
+temp_v2*.html
+auth-diff.txt
+sw-diff.txt
+cursor-download-links.txt
+version-comparison-report.json
+docx_temp/

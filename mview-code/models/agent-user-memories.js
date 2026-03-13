@@ -25,7 +25,7 @@
 const { getPool } = require('./db');
 const Logger = require('../utils/logger');
 
-const MAX_MEMORIES_PER_AGENT = 50;
+const MAX_MEMORIES_PER_AGENT = 200;
 
 // 记忆 key → 默认重要性映射
 const IMPORTANCE_MAP = {
@@ -58,8 +58,9 @@ function inferImportance(memoryKey) {
 }
 
 /**
- * 获取用户对某智能体的记忆（供 LLM 注入）
+ * 获取用户对某智能体的记忆（供 LLM 注入）— 旧版全量检索
  * 按重要性优先排序，同时更新 access_count 和 last_accessed_at
+ * 注意：新流程应使用 getRelevantMemories() 语义检索
  */
 async function getMemories(userId, agentId) {
   const pool = getPool();
@@ -71,7 +72,6 @@ async function getMemories(userId, agentId) {
        LIMIT ${MAX_MEMORIES_PER_AGENT}`,
       [userId, agentId]
     );
-    // 异步更新 access_count（不阻塞主流程）
     if (rows.length > 0) {
       const ids = rows.map(r => r.id);
       pool.execute(
@@ -82,6 +82,101 @@ async function getMemories(userId, agentId) {
   } catch (e) {
     Logger.error('获取用户记忆失败', { userId, agentId, error: e.message });
     return [];
+  }
+}
+
+/**
+ * 三层语义检索：L0(核心必注) + L1(语义 top-K) + 降级兜底
+ *
+ * @param {number} userId
+ * @param {number} agentId
+ * @param {string} currentMessage - 用户当前消息（用于语义匹配）
+ * @param {Object} opts - { topK: 8 }
+ * @returns {Promise<Array>} 与 getMemories 返回格式一致
+ */
+async function getRelevantMemories(userId, agentId, currentMessage, opts = {}) {
+  const { topK = 8 } = opts;
+  const pool = getPool();
+
+  try {
+    // 1. 加载该用户全部记忆（含 embedding）
+    let rows;
+    try {
+      [rows] = await pool.execute(
+        `SELECT id, memory_key, memory_value, importance, source, access_count, embedding
+         FROM agent_user_memories
+         WHERE user_id = ? AND agent_id = ?
+         ORDER BY importance DESC, updated_at DESC
+         LIMIT ${MAX_MEMORIES_PER_AGENT}`,
+        [userId, agentId]
+      );
+    } catch (colErr) {
+      // embedding 列不存在时回退到不带 embedding 的查询
+      if (colErr.message && colErr.message.includes('embedding')) {
+        return getMemories(userId, agentId);
+      }
+      throw colErr;
+    }
+
+    if (!rows || rows.length === 0) return [];
+
+    // 2. 分离 L0（核心身份，importance=5）
+    const l0 = rows.filter(r => r.importance >= 5);
+    const rest = rows.filter(r => r.importance < 5);
+
+    // 3. 尝试语义检索
+    const { generateEmbedding, cosineSimilarity, isEmbeddingAvailable } = require('../services/memory-embedding.service');
+    const embeddingEnabled = await isEmbeddingAvailable();
+
+    let l1;
+    if (embeddingEnabled && currentMessage && currentMessage.trim().length >= 2) {
+      const msgEmbedding = await generateEmbedding(currentMessage);
+
+      if (msgEmbedding) {
+        // 为每条记忆计算综合得分：70% 语义相似度 + 30% importance 加权
+        const scored = rest.map(r => {
+          let memEmb = r.embedding;
+          if (typeof memEmb === 'string') {
+            try { memEmb = JSON.parse(memEmb); } catch (_) { memEmb = null; }
+          }
+          const sim = (Array.isArray(memEmb) && memEmb.length > 0)
+            ? cosineSimilarity(msgEmbedding, memEmb)
+            : 0;
+          const impScore = (r.importance || 3) / 5;
+          return { ...r, _score: sim > 0 ? 0.7 * sim + 0.3 * impScore : impScore * 0.3, _sim: sim };
+        });
+
+        scored.sort((a, b) => b._score - a._score);
+        l1 = scored.slice(0, topK);
+
+        Logger.debug('[记忆检索] 语义检索完成', {
+          userId, agentId, total: rows.length, l0: l0.length,
+          l1TopScore: l1[0]?._score?.toFixed(3), l1TopSim: l1[0]?._sim?.toFixed(3)
+        });
+      } else {
+        // embedding 生成失败，按 importance 降级
+        l1 = rest.slice(0, topK);
+      }
+    } else {
+      // embedding 不可用或消息过短，按 importance 降级
+      l1 = rest.slice(0, topK);
+    }
+
+    const selected = [...l0, ...l1];
+
+    // 4. 异步更新 access_count
+    if (selected.length > 0) {
+      const ids = selected.map(r => r.id);
+      pool.execute(
+        `UPDATE agent_user_memories SET access_count = access_count + 1, last_accessed_at = NOW() WHERE id IN (${ids.join(',')})`
+      ).catch(() => {});
+    }
+
+    // 清除 embedding 字段（不需要传给上层）
+    return selected.map(({ embedding, _score, _sim, ...rest }) => rest);
+  } catch (e) {
+    Logger.error('语义记忆检索失败，回退到全量', { userId, agentId, error: e.message });
+    return getMemories(userId, agentId);
   }
 }
 
@@ -159,7 +254,6 @@ async function upsertMemory(userId, agentId, memoryKey, memoryValue, sourceMessa
       [userId, agentId, memoryKey]
     );
     if (existing.length > 0) {
-      // 更新时重要性只升不降（除非显式指定较低值且 source='decay'）
       const newImportance = (source === 'decay')
         ? importance
         : Math.max(existing[0].importance || 3, importance);
@@ -168,6 +262,10 @@ async function upsertMemory(userId, agentId, memoryKey, memoryValue, sourceMessa
          updated_at = NOW() WHERE user_id = ? AND agent_id = ? AND memory_key = ?`,
         [memoryValue, sourceMessageId, newImportance, source, userId, agentId, memoryKey]
       );
+      // 内容变更时异步刷新 embedding
+      if (source !== 'decay') {
+        generateAndSaveEmbedding(userId, agentId, memoryKey, `${memoryKey}：${memoryValue}`).catch(() => {});
+      }
       return true;
     }
 
@@ -197,7 +295,6 @@ async function upsertMemory(userId, agentId, memoryKey, memoryValue, sourceMessa
       );
     } catch (insertErr) {
       if (insertErr.message && insertErr.message.includes('Unknown column')) {
-        // 旧表结构兼容
         await pool.execute(
           'INSERT INTO agent_user_memories (user_id, agent_id, memory_key, memory_value, source_message_id) VALUES (?, ?, ?, ?, ?)',
           [userId, agentId, memoryKey, memoryValue, sourceMessageId]
@@ -206,6 +303,10 @@ async function upsertMemory(userId, agentId, memoryKey, memoryValue, sourceMessa
         throw insertErr;
       }
     }
+
+    // 异步生成 embedding（不阻塞主流程）
+    generateAndSaveEmbedding(userId, agentId, memoryKey, `${memoryKey}：${memoryValue}`).catch(() => {});
+
     return true;
   } catch (e) {
     Logger.error('写入记忆失败', { userId, agentId, memoryKey, error: e.message });
@@ -395,8 +496,32 @@ async function getMemoryCountsByAgentAndUsers(agentId, userIds) {
   }
 }
 
+/**
+ * 异步为单条记忆生成 embedding 并写入数据库
+ * 失败时静默跳过，不影响主流程
+ */
+async function generateAndSaveEmbedding(userId, agentId, memoryKey, text) {
+  try {
+    const { generateEmbedding, EMBEDDING_MODEL } = require('../services/memory-embedding.service');
+    const embedding = await generateEmbedding(text);
+    if (!embedding) return;
+
+    const pool = getPool();
+    await pool.execute(
+      `UPDATE agent_user_memories SET embedding = ?, embedding_model = ?
+       WHERE user_id = ? AND agent_id = ? AND memory_key = ?`,
+      [JSON.stringify(embedding), EMBEDDING_MODEL, userId, agentId, memoryKey]
+    );
+  } catch (e) {
+    // embedding 列可能不存在（旧表），静默跳过
+    if (e.message && e.message.includes('Unknown column')) return;
+    Logger.debug('[Embedding] 写入失败', { userId, agentId, memoryKey, error: e.message });
+  }
+}
+
 module.exports = {
   getMemories,
+  getRelevantMemories,
   formatMemoriesForPrompt,
   upsertMemory,
   deleteMemory,
@@ -405,6 +530,7 @@ module.exports = {
   inferImportance,
   listMemoriesForAdmin,
   getMemoryCountsByAgentAndUsers,
+  generateAndSaveEmbedding,
   MAX_MEMORIES_PER_AGENT,
   IMPORTANCE_MAP
 };

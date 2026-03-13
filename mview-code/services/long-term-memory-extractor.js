@@ -229,24 +229,52 @@ ${conversationText}
 
     // 保存各类记忆（使用前缀区分来源）
     const memoryGroups = [
-      { items: extracted.keyFacts, prefix: '' },                    // 基础事实不加前缀（与实时提取兼容）
+      { items: extracted.keyFacts, prefix: '' },
       { items: extracted.longTermPreferences, prefix: '长期偏好_' },
       { items: extracted.importantEvents, prefix: '重要事件_' },
       { items: extracted.emotionTrends, prefix: '情感趋势_' }
     ];
 
+    // 收集所有待 embedding 的文本，批量生成
+    const allMemories = [];
     for (const group of memoryGroups) {
       for (const memory of group.items) {
         const memoryKey = group.prefix + memory.key;
-        try {
-          await upsertMemory(userId, agentId, memoryKey, memory.value, null, {
-            importance: group.prefix.includes('重要事件') ? 4 : (group.prefix.includes('长期偏好') ? 3 : (group.prefix ? 2 : 3)),
-            source: 'longterm'
-          });
-          savedCount++;
-        } catch (e) {
-          Logger.warn(`[长期记忆] 保存记忆失败: ${memoryKey}`, { error: e.message });
+        const imp = group.prefix.includes('重要事件') ? 4 : (group.prefix.includes('长期偏好') ? 3 : (group.prefix ? 2 : 3));
+        allMemories.push({ memoryKey, value: memory.value, importance: imp });
+      }
+    }
+
+    // 批量生成 embedding（异步，不阻塞保存）
+    let embeddings = [];
+    try {
+      const { generateEmbeddings } = require('./memory-embedding.service');
+      const texts = allMemories.map(m => `${m.memoryKey}：${m.value}`);
+      embeddings = await generateEmbeddings(texts);
+    } catch (_) { /* embedding 不可用时静默跳过 */ }
+
+    for (let i = 0; i < allMemories.length; i++) {
+      const { memoryKey, value, importance } = allMemories[i];
+      try {
+        await upsertMemory(userId, agentId, memoryKey, value, null, {
+          importance,
+          source: 'longterm'
+        });
+        // 如果有 embedding，写入
+        if (embeddings[i]) {
+          try {
+            const { EMBEDDING_MODEL } = require('./memory-embedding.service');
+            const pool = getPool();
+            await pool.execute(
+              `UPDATE agent_user_memories SET embedding = ?, embedding_model = ?
+               WHERE user_id = ? AND agent_id = ? AND memory_key = ?`,
+              [JSON.stringify(embeddings[i]), EMBEDDING_MODEL, userId, agentId, memoryKey]
+            );
+          } catch (_) { /* 列不存在等情况，静默跳过 */ }
         }
+        savedCount++;
+      } catch (e) {
+        Logger.warn(`[长期记忆] 保存记忆失败: ${memoryKey}`, { error: e.message });
       }
     }
 

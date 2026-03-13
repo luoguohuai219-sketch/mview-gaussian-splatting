@@ -5878,12 +5878,13 @@ router.post('/ai/optimize-prompt', requireAuth, async (req, res) => {
         systemPrompt = await buildHumanizedPrompt(agent, currentUserId, { 
           basePrompt,
           conversationHistory: recentHistory,
-          userIntent: userContext,    // P1: 意图识别
-          userEmotion: userContext,   // P1: 情感感知
-          userStyle: userStyle,       // P1: 风格适配
-          strategyMode: strategyMode  // 策略模式
+          userIntent: userContext,
+          userEmotion: userContext,
+          userStyle: userStyle,
+          strategyMode: strategyMode,
+          currentMessage: userInput
         });
-        Logger.info('使用人性化系统提示词（含记忆+关系阶段+意图+情感+风格+策略）', { strategy: strategyMode });
+        Logger.info('使用人性化系统提示词（含记忆语义检索+关系阶段+意图+情感+风格+策略）', { strategy: strategyMode });
       } catch (promptBuildError) {
         Logger.warn('人性化提示词构建失败，使用默认提示词:', promptBuildError.message);
         systemPrompt = (agent && agent.system_prompt) ? agent.system_prompt : DEFAULT_BUSINESS_PROMPT;
@@ -6673,10 +6674,11 @@ router.post('/ai/chat-stream', requireAuth, async (req, res) => {
       systemPrompt = await buildHumanizedPrompt(agent, currentUserId, {
         basePrompt: (agent && agent.system_prompt) || '你是一个友好的AI助手，请用自然、简短的方式和用户聊天。',
         conversationHistory: recentHistory,
-        userIntent: userContext,    // P1: 意图识别
-        userEmotion: userContext,   // P1: 情感感知
-        userStyle: userStyle,      // P1: 风格适配
-        strategyMode: strategyMode  // 策略模式
+        userIntent: userContext,
+        userEmotion: userContext,
+        userStyle: userStyle,
+        strategyMode: strategyMode,
+        currentMessage: userInput
       });
     } catch (err) {
       systemPrompt = (agent && agent.system_prompt) || '你是一个友好的AI助手。';
@@ -13189,6 +13191,166 @@ router.get('/api/admin/permissions', requireAuth, requireAdmin, async (req, res)
   } catch (error) {
     Logger.error('获取权限列表失败', { error: error.message });
     res.status(500).json({ success: false, error: '获取失败: ' + error.message });
+  }
+});
+
+// ==================== 红钳桌面端管理 API ====================
+
+/**
+ * GET /api/admin/hongqian/templates
+ * 获取社区模板列表（支持分类、状态、关键词筛选）
+ */
+router.get('/hongqian/templates', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { category = '', status = '', keyword = '', page = 1, limit = 20 } = req.query;
+    const offset = (Math.max(1, Number(page)) - 1) * Math.min(100, Number(limit));
+    const limitNum = Math.min(100, Number(limit));
+
+    const where = ['1=1'];
+    const params = [];
+    if (category) { where.push('t.category = ?'); params.push(category); }
+    if (status)   { where.push('t.status = ?');   params.push(status); }
+    if (keyword)  { where.push('(t.title LIKE ? OR t.description LIKE ?)'); params.push(`%${keyword}%`, `%${keyword}%`); }
+
+    const [countRows] = await pool.query(
+      `SELECT COUNT(*) AS total FROM hongqian_community_templates t WHERE ${where.join(' AND ')}`,
+      params
+    );
+    const total = countRows[0]?.total || 0;
+
+    const [rows] = await pool.query(
+      `SELECT t.id, t.publisher_id, t.publisher_name, t.publisher_avatar,
+              t.category, t.title, t.description, t.icon, t.color,
+              t.use_count, t.like_count, t.is_featured, t.is_public, t.status,
+              t.created_at, t.updated_at
+       FROM hongqian_community_templates t
+       WHERE ${where.join(' AND ')}
+       ORDER BY t.created_at DESC
+       LIMIT ? OFFSET ?`,
+      [...params, limitNum, offset]
+    );
+
+    res.json({ success: true, templates: rows, total, page: Number(page), limit: limitNum });
+  } catch (e) {
+    Logger.error('[admin] hongqian templates 查询失败', { error: e.message });
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+/**
+ * PATCH /api/admin/hongqian/templates/:id/status
+ * 审核模板（approved / rejected）或切换精选
+ */
+router.patch('/hongqian/templates/:id/status', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+    const id = Number(req.params.id);
+    const { status, is_featured } = req.body;
+
+    const sets = [];
+    const params = [];
+    if (status !== undefined)      { sets.push('status = ?');      params.push(status); }
+    if (is_featured !== undefined) { sets.push('is_featured = ?'); params.push(is_featured ? 1 : 0); }
+    if (!sets.length) return res.status(400).json({ success: false, error: '无更新字段' });
+
+    params.push(id);
+    await pool.query(`UPDATE hongqian_community_templates SET ${sets.join(', ')}, updated_at=NOW() WHERE id = ?`, params);
+
+    Logger.operation('ADMIN_HONGQIAN_TPL_UPDATE', req.user.id, { templateId: id, status, is_featured });
+    res.json({ success: true });
+  } catch (e) {
+    Logger.error('[admin] 更新模板状态失败', { error: e.message });
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+/**
+ * DELETE /api/admin/hongqian/templates/:id
+ * 删除模板
+ */
+router.delete('/hongqian/templates/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+    const id = Number(req.params.id);
+    await pool.query('DELETE FROM hongqian_template_likes WHERE template_id = ?', [id]);
+    await pool.query('DELETE FROM hongqian_community_templates WHERE id = ?', [id]);
+    Logger.operation('ADMIN_HONGQIAN_TPL_DELETE', req.user.id, { templateId: id });
+    res.json({ success: true });
+  } catch (e) {
+    Logger.error('[admin] 删除模板失败', { error: e.message });
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+/**
+ * GET /api/admin/hongqian/backup-stats
+ * 云端备份统计概览
+ */
+router.get('/hongqian/backup-stats', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+
+    const [totalRows] = await pool.query(
+      'SELECT COUNT(*) AS total_records, COUNT(DISTINCT user_id) AS total_users, SUM(size_bytes) AS total_bytes FROM hongqian_backups'
+    ).catch(() => [[{ total_records: 0, total_users: 0, total_bytes: 0 }]]);
+
+    const [recentRows] = await pool.query(
+      `SELECT user_id, MAX(version) AS latest_ver, MAX(created_at) AS latest_at, SUM(size_bytes) AS total_bytes
+       FROM hongqian_backups GROUP BY user_id ORDER BY latest_at DESC LIMIT 50`
+    ).catch(() => [[]]);
+
+    res.json({
+      success: true,
+      stats: {
+        totalRecords: totalRows[0]?.total_records || 0,
+        totalUsers: totalRows[0]?.total_users || 0,
+        totalBytes: totalRows[0]?.total_bytes || 0,
+      },
+      recentUsers: recentRows
+    });
+  } catch (e) {
+    Logger.error('[admin] backup stats 失败', { error: e.message });
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+/**
+ * GET /api/admin/hongqian/backups
+ * 查看某用户的备份列表
+ */
+router.get('/hongqian/backups', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+    const { user_id } = req.query;
+    if (!user_id) return res.status(400).json({ success: false, error: '缺少 user_id' });
+
+    const [rows] = await pool.query(
+      `SELECT id, version, device_name, summary, size_bytes, created_at
+       FROM hongqian_backups WHERE user_id = ? ORDER BY version DESC`,
+      [user_id]
+    ).catch(() => [[]]);
+
+    res.json({ success: true, backups: rows });
+  } catch (e) {
+    Logger.error('[admin] 查询备份列表失败', { error: e.message });
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+/**
+ * DELETE /api/admin/hongqian/backups/:id
+ * 管理员删除某条备份记录
+ */
+router.delete('/hongqian/backups/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+    await pool.query('DELETE FROM hongqian_backups WHERE id = ?', [Number(req.params.id)]);
+    Logger.operation('ADMIN_HONGQIAN_BACKUP_DELETE', req.user.id, { backupId: req.params.id });
+    res.json({ success: true });
+  } catch (e) {
+    Logger.error('[admin] 删除备份失败', { error: e.message });
+    res.status(500).json({ success: false, error: e.message });
   }
 });
 

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "赛博朋克城市夜景",
+    "prompt": "A futuristic cyberpunk city at night, neon lights reflecting on rain-soaked streets, flying cars, holographic ads, towering skyscrapers, blade runner style, 8k",
+    "promptCn": "未来感霓虹城市雨夜",
+    "category": "场景",
+    "tags": ["赛博朋克", "城市", "夜景"]
+  },
+  {
+    "name": "日系小清新人像",
+    "prompt": "A young Asian woman, soft natural makeup, soft lighting from window, film photography style, portrait, high quality",
+    "description": "温柔自然的日系人像",
+    "category": "人物",
+    "tags": ["人像", "日系", "清新"]
+  }
+]

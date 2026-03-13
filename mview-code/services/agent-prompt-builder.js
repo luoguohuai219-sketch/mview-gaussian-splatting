@@ -9,7 +9,7 @@
  */
 
 const { getPool } = require('../models/db');
-const { getMemories, formatMemoriesForPrompt } = require('../models/agent-user-memories');
+const { getMemories, getRelevantMemories, formatMemoriesForPrompt } = require('../models/agent-user-memories');
 const Logger = require('../utils/logger');
 
 // ============================
@@ -476,11 +476,14 @@ async function buildHumanizedPrompt(agent, userId, options = {}) {
     businessPrompt = agent.system_prompt;
   }
 
-  // 2. 获取记忆（如果有 agentId）
+  // 2. 获取记忆（语义检索优先，降级到全量）
   let memoriesText = '';
   if (!skipMemories && userId && agent && agent.id) {
     try {
-      const memories = await getMemories(userId, agent.id);
+      const currentMessage = options.currentMessage || options.userInput || '';
+      const memories = currentMessage
+        ? await getRelevantMemories(userId, agent.id, currentMessage)
+        : await getMemories(userId, agent.id);
       memoriesText = formatMemoriesNatural(memories);
     } catch (error) {
       Logger.warn('获取记忆失败:', error.message);

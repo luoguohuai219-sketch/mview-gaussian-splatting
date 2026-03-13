@@ -1209,6 +1209,20 @@ async function ensureAgentUserMemoriesSchema(connection) {
   } catch (e) {
     if (!e.message.includes('Duplicate')) Logger.warn('agent_user_memories 增量迁移跳过', { error: e.message });
   }
+
+  // 增量迁移：添加 embedding / embedding_model 列（路径 C 语义检索）
+  await ensureColumn(
+    connection,
+    'agent_user_memories',
+    'embedding',
+    "`embedding` JSON DEFAULT NULL COMMENT '512维向量 (text-embedding-v3)'"
+  );
+  await ensureColumn(
+    connection,
+    'agent_user_memories',
+    'embedding_model',
+    "`embedding_model` VARCHAR(30) DEFAULT NULL COMMENT '生成向量的模型名'"
+  );
 }
 
 async function ensureUserFollowsSchema(connection) {

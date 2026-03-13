@@ -1,0 +1,42 @@
+# 依赖由镜像内 npm ci 安装，不复制本机 node_modules
+node_modules/
+npm-debug.log*
+
+# 环境与密钥不打进镜像
+.env
+.env.local
+.env.production
+env.local.example
+
+# 日志与运行时数据
+logs/
+*.log
+mysql_data/
+redis_data/
+minio_data/
+minio-data/
+backups/
+thumbnails/
+
+# 版本与文档（可选，减小镜像体积）
+版本说明.md
+版本说明-最近.md
+版本列表.md
+docs/
+
+# 开发与临时
+.git/
+.gitignore
+.vscode/
+.idea/
+*.tmp
+.cache/
+temp/
+tmp/
+tripo-output/
+.tripo-auth-state.json
+
+# 测试与无用
+test_*.ply
+*.bak
+*~
