@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>缩略图加载测试 - Diagnostic Tool v2.0</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        #test-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .thumbnail-test {
+            width: 200px;
+            text-align: center;
+        }
+        .thumbnail-test img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+        }
+        .thumbnail-test .caption {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        .alert {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 缩略图加载测试工具 v2.0</h1>
+    <p>此页面用于诊断聊天缩略图加载问题，包括语法错误检测</p>
+
+    <!-- 0. 语法错误检测（新增） -->
+    <div class="section">
+        <h2>0. JavaScript 语法错误检测 ⚠️</h2>
+        <p><strong>最常见问题：</strong>chat.js 中的语法错误会导致整个文件执行中断，使得导出代码无法运行</p>
+        <div id="syntax-check"></div>
+        <button onclick="checkSyntaxErrors()">检测语法错误</button>
+    </div>
+
+    <!-- 1. 函数检查 -->
+    <div class="section">
+        <h2>1. 全局函数检查</h2>
+        <div id="function-check"></div>
+        <button onclick="checkFunctions()">重新检查</button>
+    </div>
+
+    <!-- 2. 文件版本检查 -->
+    <div class="section">
+        <h2>2. JavaScript 文件版本检查</h2>
+        <div id="file-version-check"></div>
+        <button onclick="checkFileVersions()">检查文件</button>
+    </div>
+
+    <!-- 3. API 测试 -->
+    <div class="section">
+        <h2>3. API 缩略图请求测试</h2>
+        <p>输入资产 ID 测试缩略图加载：</p>
+        <input type="number" id="asset-id-input" placeholder="输入资产 ID (如: 15)" value="15">
+        <button onclick="testThumbnailAPI()">测试 API</button>
+        <div id="api-test-result"></div>
+    </div>
+
+    <!-- 4. 实际缩略图加载测试 -->
+    <div class="section">
+        <h2>4. 实际缩略图加载测试</h2>
+        <p>输入资产 ID（逗号分隔，如: 15,16,17）：</p>
+        <input type="text" id="asset-ids-input" placeholder="15,16,17" value="15,16,17" style="width: 300px;">
+        <button onclick="testActualThumbnails()">加载缩略图</button>
+        <div id="test-container"></div>
+    </div>
+
+    <!-- 5. 控制台日志 -->
+    <div class="section">
+        <h2>5. 实时日志</h2>
+        <button onclick="clearLogs()">清空日志</button>
+        <button onclick="exportLogs()">导出日志</button>
+        <pre id="log-output" style="max-height: 300px; overflow-y: auto;"></pre>
+    </div>
+
+    <!-- 加载必要的脚本 -->
+    <script src="/js/api.js"></script>
+    <script src="/js/assets.js"></script>
+    <script src="/js/chat.js"></script>
+
+    <script>
+        // 日志系统
+        const logs = [];
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] [${type.toUpperCase()}] ${message}`;
+            logs.push(logEntry);
+            const logOutput = document.getElementById('log-output');
+            logOutput.textContent = logs.join('\n');
+            logOutput.scrollTop = logOutput.scrollHeight;
+            console.log(logEntry);
+        }
+
+        function clearLogs() {
+            logs.length = 0;
+            document.getElementById('log-output').textContent = '';
+        }
+
+        function exportLogs() {
+            const blob = new Blob([logs.join('\n')], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `thumbnail-diagnostic-${Date.now()}.txt`;
+            a.click();
+        }
+
+        // 0. 检测语法错误（新增）
+        function checkSyntaxErrors() {
+            const container = document.getElementById('syntax-check');
+            container.innerHTML = '<div class="result info">检查浏览器控制台的错误...</div>';
+            
+            // 检查是否有 chat.js 相关的错误
+            const errors = [];
+            
+            // 检查关键函数是否被导出
+            const missingFunctions = [];
+            if (typeof window.loadChatThumbnailsInContainer !== 'function') {
+                missingFunctions.push('loadChatThumbnailsInContainer');
+            }
+            if (typeof window.openChatWithFriend !== 'function') {
+                missingFunctions.push('openChatWithFriend (from chat.js)');
+            }
+            
+            if (missingFunctions.length > 0) {
+                const errorMsg = `
+                    <div class="alert alert-error">
+                        <h3>⚠️ 检测到函数缺失！</h3>
+                        <p><strong>可能原因：</strong>chat.js 存在语法错误，导致脚本执行中断</p>
+                        <p><strong>缺失函数：</strong>${missingFunctions.join(', ')}</p>
+                        <p><strong>解决方案：</strong></p>
+                        <ol>
+                            <li>打开浏览器控制台（F12）</li>
+                            <li>查找红色错误信息，特别是 "SyntaxError" 或 "Uncaught"</li>
+                            <li>记录错误的文件名和行号（如 chat.js:294）</li>
+                            <li>修复对应的语法错误（常见：await 在非 async 函数中使用）</li>
+                        </ol>
+                    </div>
+                `;
+                container.innerHTML = errorMsg;
+                log('检测到函数缺失，可能存在语法错误: ' + missingFunctions.join(', '), 'error');
+            } else {
+                container.innerHTML = '<div class="alert alert-success">✅ 未检测到明显的语法错误，所有函数正常加载</div>';
+                log('语法检查通过，所有函数正常', 'success');
+            }
+        }
+
+        // 1. 检查全局函数
+        function checkFunctions() {
+            const container = document.getElementById('function-check');
+            container.innerHTML = '';
+            
+            const functions = [
+                'loadChatThumbnailWithAuth',
+                'loadChatThumbnailsInContainer',
+                'openChatWithFriend',
+                'apiRequest',
+                'getUserInfo'
+            ];
+
+            functions.forEach(funcName => {
+                const exists = typeof window[funcName] === 'function';
+                const div = document.createElement('div');
+                div.className = `result ${exists ? 'success' : 'error'}`;
+                div.textContent = `${funcName}: ${exists ? '✅ 存在' : '❌ 不存在'}`;
+                container.appendChild(div);
+                log(`Function ${funcName}: ${exists ? 'EXISTS' : 'MISSING'}`, exists ? 'success' : 'error');
+            });
+        }
+
+        // 2. 检查文件版本
+        async function checkFileVersions() {
+            const container = document.getElementById('file-version-check');
+            container.innerHTML = '<div class="result info">检查中...</div>';
+            
+            const files = [
+                '/js/chat.js',
+                '/js/assets.js',
+                '/js/api.js',
+                '/index.html'
+            ];
+
+            let html = '';
+            for (const file of files) {
+                try {
+                    const response = await fetch(file + '?_=' + Date.now());
+                    const text = await response.text();
+                    const hasDebugLog = text.includes('[Thumbnail]') || text.includes('[Thumbnail-Index]');
+                    const status = response.status;
+                    const cacheControl = response.headers.get('cache-control');
+                    
+                    const result = `
+                        <div class="result ${hasDebugLog ? 'success' : 'warning'}">
+                            <strong>${file}</strong><br>
+                            状态码: ${status}<br>
+                            缓存控制: ${cacheControl || '无'}<br>
+                            包含调试日志: ${hasDebugLog ? '✅ 是' : '⚠️ 否'}<br>
+                            文件大小: ${(text.length / 1024).toFixed(2)} KB
+                        </div>
+                    `;
+                    html += result;
+                    log(`File ${file}: status=${status}, hasDebug=${hasDebugLog}, size=${(text.length / 1024).toFixed(2)}KB`);
+                } catch (error) {
+                    html += `<div class="result error"><strong>${file}</strong><br>错误: ${error.message}</div>`;
+                    log(`File ${file}: ERROR - ${error.message}`, 'error');
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        // 3. 测试 API
+        async function testThumbnailAPI() {
+            const assetId = document.getElementById('asset-id-input').value;
+            const container = document.getElementById('api-test-result');
+            container.innerHTML = '<div class="result info">测试中...</div>';
+            
+            log(`Testing API for asset ID: ${assetId}`);
+
+            try {
+                const response = await apiRequest(`/api/assets/${assetId}/thumbnail`, {
+                    method: 'GET'
+                });
+
+                const contentType = response.headers.get('content-type') || '';
+                const blob = await response.blob();
+                
+                const result = `
+                    <div class="result ${response.ok ? 'success' : 'error'}">
+                        <strong>API 测试结果</strong><br>
+                        状态码: ${response.status}<br>
+                        Content-Type: ${contentType}<br>
+                        文件大小: ${blob.size} bytes<br>
+                        是否 SVG: ${contentType.includes('svg') ? '是（占位符）' : '否（真实缩略图）'}<br>
+                        ${response.ok ? '✅ 请求成功' : '❌ 请求失败'}
+                    </div>
+                `;
+                
+                container.innerHTML = result;
+                log(`API Response: status=${response.status}, type=${contentType}, size=${blob.size}`, response.ok ? 'success' : 'error');
+
+                // 如果成功，显示图片预览
+                if (response.ok && !contentType.includes('svg')) {
+                    const url = URL.createObjectURL(blob);
+                    container.innerHTML += `
+                        <div style="margin-top: 10px;">
+                            <img src="${url}" style="max-width: 200px; border: 2px solid #667eea;">
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="result error">错误: ${error.message}</div>`;
+                log(`API Test Error: ${error.message}`, 'error');
+            }
+        }
+
+        // 4. 测试实际缩略图加载
+        async function testActualThumbnails() {
+            const input = document.getElementById('asset-ids-input').value;
+            const assetIds = input.split(',').map(id => id.trim()).filter(id => id);
+            const container = document.getElementById('test-container');
+            container.innerHTML = '';
+
+            log(`Testing actual thumbnail loading for IDs: ${assetIds.join(', ')}`);
+
+            for (const assetId of assetIds) {
+                const div = document.createElement('div');
+                div.className = 'thumbnail-test';
+                
+                // 创建占位符 SVG
+                const placeholderSvg = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U4ZTVmZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNDUlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNjY3ZWVhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj7nvovnvKA8L3RleHQ+PC9zdmc+';
+                
+                const img = document.createElement('img');
+                img.src = placeholderSvg;
+                img.alt = `Asset ${assetId}`;
+                img.dataset.assetId = assetId;
+                img.dataset.chatThumbAsset = '1';
+                
+                const caption = document.createElement('div');
+                caption.className = 'caption';
+                caption.textContent = `资产 ID: ${assetId}`;
+                
+                div.appendChild(img);
+                div.appendChild(caption);
+                container.appendChild(div);
+
+                log(`Created test image element for asset ${assetId}`);
+            }
+
+            // 调用加载函数
+            log(`Calling loadChatThumbnailsInContainer...`);
+            if (typeof window.loadChatThumbnailsInContainer === 'function') {
+                window.loadChatThumbnailsInContainer(container);
+                log('✅ loadChatThumbnailsInContainer called successfully', 'success');
+            } else {
+                log('❌ loadChatThumbnailsInContainer is not a function!', 'error');
+                alert('错误：loadChatThumbnailsInContainer 函数不存在！\n\n这通常是因为 chat.js 存在语法错误。\n请点击"检测语法错误"按钮查看详情。');
+            }
+        }
+
+        // 页面加载时自动检查
+        window.addEventListener('load', () => {
+            log('=== Thumbnail Diagnostic Tool v2.0 Loaded ===');
+            log(`User Agent: ${navigator.userAgent}`);
+            log(`Current URL: ${window.location.href}`);
+            
+            // 自动检查
+            checkSyntaxErrors();
+            checkFunctions();
+            checkFileVersions();
+        });
+    </script>
+</body>
+</html>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        #test-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .thumbnail-test {
+            width: 200px;
+            text-align: center;
+        }
+        .thumbnail-test img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+        }
+        .thumbnail-test .caption {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 缩略图加载测试工具</h1>
+    <p>此页面用于诊断聊天缩略图加载问题</p>
+
+    <!-- 1. 函数检查 -->
+    <div class="section">
+        <h2>1. 全局函数检查</h2>
+        <div id="function-check"></div>
+        <button onclick="checkFunctions()">重新检查</button>
+    </div>
+
+    <!-- 2. 文件版本检查 -->
+    <div class="section">
+        <h2>2. JavaScript 文件版本检查</h2>
+        <div id="file-version-check"></div>
+        <button onclick="checkFileVersions()">检查文件</button>
+    </div>
+
+    <!-- 3. API 测试 -->
+    <div class="section">
+        <h2>3. API 缩略图请求测试</h2>
+        <p>输入资产 ID 测试缩略图加载：</p>
+        <input type="number" id="asset-id-input" placeholder="输入资产 ID (如: 15)" value="15">
+        <button onclick="testThumbnailAPI()">测试 API</button>
+        <div id="api-test-result"></div>
+    </div>
+
+    <!-- 4. 实际缩略图加载测试 -->
+    <div class="section">
+        <h2>4. 实际缩略图加载测试</h2>
+        <p>输入资产 ID（逗号分隔，如: 15,16,17）：</p>
+        <input type="text" id="asset-ids-input" placeholder="15,16,17" value="15,16,17" style="width: 300px;">
+        <button onclick="testActualThumbnails()">加载缩略图</button>
+        <div id="test-container"></div>
+    </div>
+
+    <!-- 5. 控制台日志 -->
+    <div class="section">
+        <h2>5. 实时日志</h2>
+        <button onclick="clearLogs()">清空日志</button>
+        <button onclick="exportLogs()">导出日志</button>
+        <pre id="log-output" style="max-height: 300px; overflow-y: auto;"></pre>
+    </div>
+
+    <!-- 加载必要的脚本 -->
+    <script src="/js/api.js"></script>
+    <script src="/js/assets.js"></script>
+    <script src="/js/chat.js"></script>
+
+    <script>
+        // 日志系统
+        const logs = [];
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] [${type.toUpperCase()}] ${message}`;
+            logs.push(logEntry);
+            const logOutput = document.getElementById('log-output');
+            logOutput.textContent = logs.join('\n');
+            logOutput.scrollTop = logOutput.scrollHeight;
+            console.log(logEntry);
+        }
+
+        function clearLogs() {
+            logs.length = 0;
+            document.getElementById('log-output').textContent = '';
+        }
+
+        function exportLogs() {
+            const blob = new Blob([logs.join('\n')], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `thumbnail-diagnostic-${Date.now()}.txt`;
+            a.click();
+        }
+
+        // 1. 检查全局函数
+        function checkFunctions() {
+            const container = document.getElementById('function-check');
+            container.innerHTML = '';
+            
+            const functions = [
+                'loadChatThumbnailWithAuth',
+                'loadChatThumbnailsInContainer',
+                'openChatWithFriend',
+                'apiRequest',
+                'getUserInfo'
+            ];
+
+            functions.forEach(funcName => {
+                const exists = typeof window[funcName] === 'function';
+                const div = document.createElement('div');
+                div.className = `result ${exists ? 'success' : 'error'}`;
+                div.textContent = `${funcName}: ${exists ? '✅ 存在' : '❌ 不存在'}`;
+                container.appendChild(div);
+                log(`Function ${funcName}: ${exists ? 'EXISTS' : 'MISSING'}`, exists ? 'success' : 'error');
+            });
+        }
+
+        // 2. 检查文件版本
+        async function checkFileVersions() {
+            const container = document.getElementById('file-version-check');
+            container.innerHTML = '<div class="result info">检查中...</div>';
+            
+            const files = [
+                '/js/chat.js',
+                '/js/assets.js',
+                '/js/api.js',
+                '/index.html'
+            ];
+
+            let html = '';
+            for (const file of files) {
+                try {
+                    const response = await fetch(file + '?_=' + Date.now());
+                    const text = await response.text();
+                    const hasDebugLog = text.includes('[Thumbnail]') || text.includes('[Thumbnail-Index]');
+                    const status = response.status;
+                    const cacheControl = response.headers.get('cache-control');
+                    
+                    const result = `
+                        <div class="result ${hasDebugLog ? 'success' : 'error'}">
+                            <strong>${file}</strong><br>
+                            状态码: ${status}<br>
+                            缓存控制: ${cacheControl || '无'}<br>
+                            包含调试日志: ${hasDebugLog ? '✅ 是' : '❌ 否'}<br>
+                            文件大小: ${(text.length / 1024).toFixed(2)} KB
+                        </div>
+                    `;
+                    html += result;
+                    log(`File ${file}: status=${status}, hasDebug=${hasDebugLog}, size=${(text.length / 1024).toFixed(2)}KB`);
+                } catch (error) {
+                    html += `<div class="result error"><strong>${file}</strong><br>错误: ${error.message}</div>`;
+                    log(`File ${file}: ERROR - ${error.message}`, 'error');
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        // 3. 测试 API
+        async function testThumbnailAPI() {
+            const assetId = document.getElementById('asset-id-input').value;
+            const container = document.getElementById('api-test-result');
+            container.innerHTML = '<div class="result info">测试中...</div>';
+            
+            log(`Testing API for asset ID: ${assetId}`);
+
+            try {
+                const response = await apiRequest(`/api/assets/${assetId}/thumbnail`, {
+                    method: 'GET'
+                });
+
+                const contentType = response.headers.get('content-type') || '';
+                const blob = await response.blob();
+                
+                const result = `
+                    <div class="result ${response.ok ? 'success' : 'error'}">
+                        <strong>API 测试结果</strong><br>
+                        状态码: ${response.status}<br>
+                        Content-Type: ${contentType}<br>
+                        文件大小: ${blob.size} bytes<br>
+                        是否 SVG: ${contentType.includes('svg') ? '是' : '否'}<br>
+                        ${response.ok ? '✅ 请求成功' : '❌ 请求失败'}
+                    </div>
+                `;
+                
+                container.innerHTML = result;
+                log(`API Response: status=${response.status}, type=${contentType}, size=${blob.size}`, response.ok ? 'success' : 'error');
+
+                // 如果成功，显示图片预览
+                if (response.ok && !contentType.includes('svg')) {
+                    const url = URL.createObjectURL(blob);
+                    container.innerHTML += `
+                        <div style="margin-top: 10px;">
+                            <img src="${url}" style="max-width: 200px; border: 2px solid #667eea;">
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="result error">错误: ${error.message}</div>`;
+                log(`API Test Error: ${error.message}`, 'error');
+            }
+        }
+
+        // 4. 测试实际缩略图加载
+        async function testActualThumbnails() {
+            const input = document.getElementById('asset-ids-input').value;
+            const assetIds = input.split(',').map(id => id.trim()).filter(id => id);
+            const container = document.getElementById('test-container');
+            container.innerHTML = '';
+
+            log(`Testing actual thumbnail loading for IDs: ${assetIds.join(', ')}`);
+
+            for (const assetId of assetIds) {
+                const div = document.createElement('div');
+                div.className = 'thumbnail-test';
+                
+                // 创建占位符 SVG
+                const placeholderSvg = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2U4ZTVmZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNDUlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNjY3ZWVhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj7nvovnvKA8L3RleHQ+PC9zdmc+';
+                
+                const img = document.createElement('img');
+                img.src = placeholderSvg;
+                img.alt = `Asset ${assetId}`;
+                img.dataset.assetId = assetId;
+                img.dataset.chatThumbAsset = '1';
+                
+                const caption = document.createElement('div');
+                caption.className = 'caption';
+                caption.textContent = `资产 ID: ${assetId}`;
+                
+                div.appendChild(img);
+                div.appendChild(caption);
+                container.appendChild(div);
+
+                log(`Created test image element for asset ${assetId}`);
+            }
+
+            // 调用加载函数
+            log(`Calling loadChatThumbnailsInContainer...`);
+            if (typeof window.loadChatThumbnailsInContainer === 'function') {
+                window.loadChatThumbnailsInContainer(container);
+                log('✅ loadChatThumbnailsInContainer called successfully', 'success');
+            } else {
+                log('❌ loadChatThumbnailsInContainer is not a function!', 'error');
+                alert('错误：loadChatThumbnailsInContainer 函数不存在！请检查 chat.js 是否正确加载。');
+            }
+        }
+
+        // 页面加载时自动检查
+        window.addEventListener('load', () => {
+            log('=== Thumbnail Diagnostic Tool Loaded ===');
+            log(`User Agent: ${navigator.userAgent}`);
+            log(`Current URL: ${window.location.href}`);
+            checkFunctions();
+            checkFileVersions();
+        });
+    </script>
+</body>
+</html>

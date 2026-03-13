@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成本管控看板</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 20px; font-weight: 600; }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        /* 预算设置卡片 */
+        .budget-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .budget-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .budget-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-label {
+            font-size: 13px;
+            color: #666;
+        }
+        .form-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+        .btn-primary:hover { background: #ee5a6f; }
+        
+        /* 成本概览 */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .overview-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .overview-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .overview-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+        .overview-trend {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .trend-up { color: #ff6b6b; }
+        .trend-down { color: #51cf66; }
+        
+        /* 告警列表 */
+        .alert-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .alert-item {
+            padding: 12px;
+            border-left: 4px solid #ff6b6b;
+            background: #fff5f5;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        .alert-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #c92a2a;
+            margin-bottom: 4px;
+        }
+        .alert-desc {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        /* 成本明细表格 */
+        .cost-table-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .filter-select {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+        tr:hover { background: #f8f9fa; }
+        .cost-high { color: #ff6b6b; font-weight: 600; }
+        .cost-normal { color: #51cf66; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>成本管控看板</h1>
+    </div>
+    
+    <div class="container">
+        <!-- 预算设置 -->
+        <div class="budget-card">
+            <div class="budget-header">
+                <div class="budget-title">预算上限设置</div>
+            </div>
+            <form class="budget-form" onsubmit="saveBudget(event)">
+                <div class="form-group">
+                    <label class="form-label">日预算（元）</label>
+                    <input type="number" class="form-input" id="budget-daily" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">周预算（元）</label>
+                    <input type="number" class="form-input" id="budget-weekly" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">月预算（元）</label>
+                    <input type="number" class="form-input" id="budget-monthly" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">告警阈值（%）</label>
+                    <input type="number" class="form-input" id="alert-threshold" step="1" min="0" max="100" placeholder="80" value="80">
+                </div>
+                <div class="form-group" style="align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary">保存设置</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 成本概览 -->
+        <div class="overview-grid">
+            <div class="overview-card">
+                <div class="overview-label">今日成本</div>
+                <div class="overview-value" id="cost-today">¥0.00</div>
+                <div class="overview-trend" id="trend-today">-</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">本周成本</div>
+                <div class="overview-value" id="cost-week">¥0.00</div>
+                <div class="overview-trend" id="trend-week">-</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">本月成本</div>
+                <div class="overview-value" id="cost-month">¥0.00</div>
+                <div class="overview-trend" id="trend-month">-</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">预算使用率</div>
+                <div class="overview-value" id="budget-usage">0%</div>
+                <div class="overview-trend" id="trend-usage">-</div>
+            </div>
+        </div>
+        
+        <!-- 告警列表 -->
+        <div class="alert-section">
+            <div class="budget-title" style="margin-bottom: 16px;">成本告警</div>
+            <div id="alert-list">
+                <div class="alert-item">
+                    <div class="alert-title">暂无告警</div>
+                    <div class="alert-desc">成本在预算范围内</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 成本明细 -->
+        <div class="cost-table-section">
+            <div class="table-header">
+                <div class="table-title">智能体成本明细</div>
+                <select class="filter-select" id="period-select" onchange="loadCostSummary()">
+                    <option value="day">今日</option>
+                    <option value="week">本周</option>
+                    <option value="month">本月</option>
+                </select>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>智能体名称</th>
+                        <th>请求数</th>
+                        <th>输入Token</th>
+                        <th>输出Token</th>
+                        <th>总成本</th>
+                        <th>占比</th>
+                    </tr>
+                </thead>
+                <tbody id="cost-table-body">
+                    <tr><td colspan="6" style="text-align: center; padding: 40px; color: #999;">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBudget();
+            loadCostSummary();
+            loadAlerts();
+            // 每5分钟刷新一次
+            setInterval(() => {
+                loadCostSummary();
+                loadAlerts();
+            }, 300000);
+        });
+        
+        // ====== 预算设置 ======
+        async function loadBudget() {
+            try {
+                const res = await fetch('/api/admin/cost/budget', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('budget-daily').value = data.budget?.daily || '';
+                    document.getElementById('budget-weekly').value = data.budget?.weekly || '';
+                    document.getElementById('budget-monthly').value = data.budget?.monthly || '';
+                    document.getElementById('alert-threshold').value = data.budget?.alertThreshold || 80;
+                }
+            } catch (e) {
+                console.error('Load budget error:', e);
+            }
+        }
+        
+        async function saveBudget(e) {
+            e.preventDefault();
+            const budget = {
+                daily: parseFloat(document.getElementById('budget-daily').value) || 0,
+                weekly: parseFloat(document.getElementById('budget-weekly').value) || 0,
+                monthly: parseFloat(document.getElementById('budget-monthly').value) || 0,
+                alertThreshold: parseInt(document.getElementById('alert-threshold').value) || 80
+            };
+            
+            try {
+                const res = await fetch('/api/admin/cost/budget', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
+                    },
+                    body: JSON.stringify(budget)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('预算设置已保存');
+                    loadAlerts();
+                } else {
+                    alert('保存失败: ' + (data.error || '未知错误'));
+                }
+            } catch (e) {
+                alert('保存失败: ' + e.message);
+            }
+        }
+        
+        // ====== 成本汇总 ======
+        async function loadCostSummary() {
+            const period = document.getElementById('period-select').value;
+            try {
+                const res = await fetch(`/api/admin/ai-agents/cost-summary?period=${period}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    const summary = data.data;
+                    const totalCost = summary.totalCost || 0;
+                    
+                    // 更新概览卡片
+                    if (period === 'day') {
+                        document.getElementById('cost-today').textContent = `¥${totalCost.toFixed(2)}`;
+                    } else if (period === 'week') {
+                        document.getElementById('cost-week').textContent = `¥${totalCost.toFixed(2)}`;
+                    } else if (period === 'month') {
+                        document.getElementById('cost-month').textContent = `¥${totalCost.toFixed(2)}`;
+                    }
+                    
+                    // 更新表格
+                    const tbody = document.getElementById('cost-table-body');
+                    if (summary.summary && summary.summary.length > 0) {
+                        tbody.innerHTML = summary.summary.map(item => {
+                            const percentage = totalCost > 0 ? ((item.totalCost / totalCost) * 100).toFixed(1) : 0;
+                            return `
+                                <tr>
+                                    <td>${item.agentName || '-'}</td>
+                                    <td>${item.requestCount || 0}</td>
+                                    <td>${(item.inputTokens || 0).toLocaleString()}</td>
+                                    <td>${(item.outputTokens || 0).toLocaleString()}</td>
+                                    <td class="${item.totalCost > 10 ? 'cost-high' : 'cost-normal'}">¥${item.totalCost.toFixed(2)}</td>
+                                    <td>${percentage}%</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: #999;">暂无数据</td></tr>';
+                    }
+                }
+            } catch (e) {
+                console.error('Load cost summary error:', e);
+            }
+        }
+        
+        // ====== 告警 ======
+        async function loadAlerts() {
+            try {
+                const res = await fetch('/api/admin/cost/alerts', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
+                });
+                const data = await res.json();
+                
+                const alertList = document.getElementById('alert-list');
+                if (data.success && data.alerts && data.alerts.length > 0) {
+                    alertList.innerHTML = data.alerts.map(alert => `
+                        <div class="alert-item">
+                            <div class="alert-title">${alert.title}</div>
+                            <div class="alert-desc">${alert.message}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    alertList.innerHTML = `
+                        <div class="alert-item" style="border-left-color: #51cf66; background: #f0fdf4;">
+                            <div class="alert-title" style="color: #2b8a3e;">暂无告警</div>
+                            <div class="alert-desc">成本在预算范围内</div>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Load alerts error:', e);
+            }
+        }
+    </script>
+</body>
+</html>

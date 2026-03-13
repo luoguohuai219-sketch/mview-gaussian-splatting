@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>文件上传测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h2 { margin-top: 30px; }
+        button, label { padding: 10px 20px; background: #5dade2; color: white; cursor: pointer; border-radius: 8px; border: none; display: inline-block; }
+        .result { margin-top: 10px; padding: 10px; background: #f0f0f0; min-height: 20px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 文件上传功能测试</h1>
+    <p>请依次测试以下三种方法，看哪种能成功触发文件选择：</p>
+    
+    <h2>方法1：标准 &lt;label for&gt; + hidden input</h2>
+    <label for="test-input-1">📁 选择文件（方法1）</label>
+    <input type="file" id="test-input-1" accept="image/*" style="display: none;">
+    <div id="result-1" class="result">等待选择文件...</div>
+    
+    <hr>
+    
+    <h2>方法2：按钮 + programmatic .click()</h2>
+    <button id="btn-2">📁 选择文件（方法2）</button>
+    <input type="file" id="test-input-2" accept="image/*" style="display: none;">
+    <div id="result-2" class="result">等待选择文件...</div>
+    
+    <hr>
+    
+    <h2>方法3：addEventListener 动态绑定</h2>
+    <button id="btn-3">📁 选择文件（方法3）</button>
+    <input type="file" id="test-input-3" accept="image/*" style="display: none;">
+    <div id="result-3" class="result">等待选择文件...</div>
+    
+    <script>
+        console.log('=== 文件上传测试页面已加载 ===');
+        
+        // 方法1：标准 label for
+        document.getElementById('test-input-1').addEventListener('change', function(e) {
+            var files = e.target.files;
+            var result = document.getElementById('result-1');
+            if (files && files.length > 0) {
+                result.innerHTML = '✅ <strong>方法1成功！</strong><br>文件名：' + files[0].name + '<br>大小：' + (files[0].size / 1024).toFixed(2) + ' KB';
+                result.style.background = '#d4edda';
+                console.log('✅ 方法1成功', files[0]);
+            }
+        });
+        
+        // 方法2：programmatic click
+        document.getElementById('btn-2').addEventListener('click', function() {
+            console.log('方法2：按钮被点击');
+            document.getElementById('test-input-2').click();
+        });
+        document.getElementById('test-input-2').addEventListener('change', function(e) {
+            var files = e.target.files;
+            var result = document.getElementById('result-2');
+            if (files && files.length > 0) {
+                result.innerHTML = '✅ <strong>方法2成功！</strong><br>文件名：' + files[0].name + '<br>大小：' + (files[0].size / 1024).toFixed(2) + ' KB';
+                result.style.background = '#d4edda';
+                console.log('✅ 方法2成功', files[0]);
+            }
+        });
+        
+        // 方法3：onclick + onchange
+        document.getElementById('btn-3').onclick = function() {
+            console.log('方法3：按钮被点击');
+            document.getElementById('test-input-3').click();
+        };
+        var input3 = document.getElementById('test-input-3');
+        input3.onchange = function(e) {
+            var files = e.target.files;
+            var result = document.getElementById('result-3');
+            if (files && files.length > 0) {
+                result.innerHTML = '✅ <strong>方法3成功！</strong><br>文件名：' + files[0].name + '<br>大小：' + (files[0].size / 1024).toFixed(2) + ' KB';
+                result.style.background = '#d4edda';
+                console.log('✅ 方法3成功', files[0]);
+            }
+        };
+        
+        console.log('=== 所有监听器已绑定 ===');
+    </script>
+</body>
+</html>

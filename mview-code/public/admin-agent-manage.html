@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体管理工作台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 20px; font-weight: 600; }
+        .header-subtitle { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        /* 快捷筛选面板 */
+        .filter-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .filter-label {
+            font-size: 13px;
+            color: #666;
+            white-space: nowrap;
+        }
+        .filter-select, .filter-input {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 120px;
+        }
+        .filter-input { min-width: 200px; }
+        .btn-filter {
+            padding: 6px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-filter:hover { background: #5568d3; }
+        .btn-reset {
+            padding: 6px 16px;
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        /* 主内容区：左侧分组 + 右侧列表 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 20px;
+        }
+        
+        /* 左侧分组管理 */
+        .group-sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .group-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-add-group {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .group-list {
+            list-style: none;
+        }
+        .group-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .group-item:hover { background: #f5f5f5; }
+        .group-item.active {
+            background: #667eea;
+            color: white;
+        }
+        .group-count {
+            font-size: 11px;
+            opacity: 0.7;
+        }
+        
+        /* 右侧列表区 */
+        .list-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .list-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .list-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        /* 表格 */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover { background: #f8f9fa; }
+        .avatar-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            overflow: hidden;
+        }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-live { background: #e8f5e9; color: #2e7d32; }
+        .status-draft { background: #fff3e0; color: #e65100; }
+        .status-offline { background: #fce4ec; color: #c2185b; }
+        .quality-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .quality-S { background: #e3f2fd; color: #1976d2; }
+        .quality-A { background: #e8f5e9; color: #388e3c; }
+        .quality-B { background: #fff9c4; color: #f57f17; }
+        .quality-C { background: #ffe0b2; color: #e65100; }
+        .quality-D { background: #ffcdd2; color: #c62828; }
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-edit { background: #e3f2fd; color: #1976d2; }
+        .btn-view { background: #f3e5f5; color: #7b1fa2; }
+        .btn-delete { background: #ffebee; color: #c62828; }
+        
+        /* 运营看板（弹窗） */
+        .dashboard-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .dashboard-content {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .dashboard-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .chart-section {
+            margin-top: 24px;
+        }
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .group-sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>智能体管理工作台</h1>
+        <div class="header-subtitle">分组管理 · 运营看板 · 批量操作</div>
+    </div>
+    
+    <div class="container">
+        <!-- 快捷筛选面板 -->
+        <div class="filter-panel">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <span class="filter-label">生命周期：</span>
+                    <select class="filter-select" id="filter-lifecycle">
+                        <option value="">全部</option>
+                        <option value="draft">草稿</option>
+                        <option value="testing">测试中</option>
+                        <option value="live">已上线</option>
+                        <option value="offline">已下线</option>
+                        <option value="archived">已归档</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">质量等级：</span>
+                    <select class="filter-select" id="filter-quality">
+                        <option value="">全部</option>
+                        <option value="S">S级</option>
+                        <option value="A">A级</option>
+                        <option value="B">B级</option>
+                        <option value="C">C级</option>
+                        <option value="D">D级</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">搜索：</span>
+                    <input type="text" class="filter-input" id="filter-search" placeholder="智能体名称/Key">
+                </div>
+                <button class="btn-filter" onclick="applyFilters()">筛选</button>
+                <button class="btn-reset" onclick="resetFilters()">重置</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- 左侧分组管理 -->
+            <div class="group-sidebar">
+                <div class="group-title">
+                    <span>分组管理</span>
+                    <button class="btn-add-group" onclick="showAddGroupModal()" title="新建分组">+</button>
+                </div>
+                <ul class="group-list" id="group-list">
+                    <li class="group-item active" data-group="all" onclick="switchGroup('all')">
+                        <span>全部智能体</span>
+                        <span class="group-count" id="count-all">0</span>
+                    </li>
+                    <!-- 动态加载分组 -->
+                </ul>
+            </div>
+            
+            <!-- 右侧列表区 -->
+            <div class="list-section">
+                <div class="list-header">
+                    <div class="list-title">智能体列表</div>
+                    <div class="list-actions">
+                        <button class="btn btn-secondary" onclick="showBatchImportModal()">批量导入</button>
+                        <button class="btn btn-secondary" onclick="showDashboard()">运营看板</button>
+                        <button class="btn btn-primary" onclick="showAddAgentModal()">新建智能体</button>
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="select-all" onchange="toggleSelectAll()"></th>
+                                <th>头像</th>
+                                <th>名称</th>
+                                <th>Key</th>
+                                <th>生命周期</th>
+                                <th>质量等级</th>
+                                <th>使用量</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="agent-list">
+                            <tr><td colspan="8" class="loading">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 运营看板弹窗 -->
+    <div class="dashboard-modal" id="dashboard-modal" onclick="if(event.target.id==='dashboard-modal')closeDashboard()">
+        <div class="dashboard-content" onclick="event.stopPropagation()">
+            <div class="dashboard-header">
+                <div class="dashboard-title">运营看板</div>
+                <button class="close-btn" onclick="closeDashboard()">×</button>
+            </div>
+            <div id="dashboard-stats" class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">总智能体数</div>
+                    <div class="stat-value" id="stat-total">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">已上线</div>
+                    <div class="stat-value" id="stat-live">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">今日对话量</div>
+                    <div class="stat-value" id="stat-today-chats">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">今日活跃智能体</div>
+                    <div class="stat-value" id="stat-active-agents">-</div>
+                </div>
+            </div>
+            <div class="chart-section">
+                <div class="chart-title">7天趋势</div>
+                <div id="trend-chart" style="height: 200px; background: #f5f5f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999;">
+                    图表加载中...
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 全局状态
+        let currentGroup = 'all';
+        let currentFilters = {};
+        let allAgents = [];
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadGroups();
+            loadAgents();
+            loadDashboard();
+        });
+        
+        // ====== 分组管理 ======
+        async function loadGroups() {
+            // TODO: 调用分组API
+            // 暂时使用固定分组
+            const groups = [
+                { id: 'all', name: '全部智能体', count: 0 },
+                { id: 'live', name: '已上线', count: 0 },
+                { id: 'draft', name: '草稿', count: 0 },
+                { id: 'testing', name: '测试中', count: 0 }
+            ];
+            const listEl = document.getElementById('group-list');
+            listEl.innerHTML = groups.map(g => `
+                <li class="group-item ${g.id === currentGroup ? 'active' : ''}" 
+                    data-group="${g.id}" onclick="switchGroup('${g.id}')">
+                    <span>${g.name}</span>
+                    <span class="group-count" id="count-${g.id}">${g.count}</span>
+                </li>
+            `).join('');
+        }
+        
+        function switchGroup(groupId) {
+            currentGroup = groupId;
+            document.querySelectorAll('.group-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.group === groupId);
+            });
+            applyFilters();
+        }
+        
+        function showAddGroupModal() {
+            const name = prompt('请输入分组名称：');
+            if (name) {
+                // TODO: 调用创建分组API
+                alert('分组创建功能开发中');
+            }
+        }
+        
+        // ====== 快捷筛选 ======
+        function applyFilters() {
+            currentFilters = {
+                lifecycle: document.getElementById('filter-lifecycle').value,
+                quality: document.getElementById('filter-quality').value,
+                search: document.getElementById('filter-search').value.trim(),
+                group: currentGroup
+            };
+            loadAgents();
+        }
+        
+        function resetFilters() {
+            document.getElementById('filter-lifecycle').value = '';
+            document.getElementById('filter-quality').value = '';
+            document.getElementById('filter-search').value = '';
+            currentGroup = 'all';
+            switchGroup('all');
+            applyFilters();
+        }
+        
+        // ====== 智能体列表 ======
+        async function loadAgents() {
+            const tbody = document.getElementById('agent-list');
+            tbody.innerHTML = '<tr><td colspan="8" class="loading">加载中...</td></tr>';
+            
+            try {
+                let url = '/api/admin/ai-agents?';
+                const params = new URLSearchParams();
+                if (currentFilters.lifecycle) params.append('lifecycle_status', currentFilters.lifecycle);
+                if (currentFilters.quality) params.append('quality_grade', currentFilters.quality);
+                if (currentFilters.search) params.append('search', currentFilters.search);
+                if (currentGroup !== 'all') params.append('group', currentGroup);
+                url += params.toString();
+                
+                const res = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
+                });
+                const data = await res.json();
+                
+                allAgents = data.agents || [];
+                
+                if (allAgents.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="empty">暂无数据</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = allAgents.map(agent => {
+                    const avatar = agent.avatar_url 
+                        ? `<img src="${agent.avatar_url}" alt="${agent.agent_name}">`
+                        : `<span>${(agent.agent_name || 'A').charAt(0)}</span>`;
+                    const statusClass = `status-${agent.lifecycle_status || 'draft'}`;
+                    const statusText = { draft: '草稿', testing: '测试中', live: '已上线', offline: '已下线', archived: '已归档' }[agent.lifecycle_status] || '草稿';
+                    const qualityClass = agent.quality_grade ? `quality-${agent.quality_grade}` : '';
+                    const qualityText = agent.quality_grade || '-';
+                    
+                    return `
+                        <tr>
+                            <td><input type="checkbox" class="agent-checkbox" value="${agent.id}"></td>
+                            <td>
+                                <div class="avatar-cell">
+                                    <div class="avatar">${avatar}</div>
+                                </div>
+                            </td>
+                            <td>${agent.agent_name || '-'}</td>
+                            <td><code style="font-size: 11px; background: #f0f0f0; padding: 2px 6px; border-radius: 4px;">${agent.agent_key || '-'}</code></td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                            <td><span class="quality-badge ${qualityClass}">${qualityText}</span></td>
+                            <td>${agent.usage_count || 0}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn-sm btn-view" onclick="viewAgent(${agent.id})">查看</button>
+                                    <button class="btn-sm btn-edit" onclick="editAgent(${agent.id})">编辑</button>
+                                    <button class="btn-sm btn-delete" onclick="deleteAgent(${agent.id})">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                
+                // 更新分组计数
+                updateGroupCounts();
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="8" class="empty">加载失败: ${e.message}</td></tr>`;
+            }
+        }
+        
+        function updateGroupCounts() {
+            const counts = {
+                all: allAgents.length,
+                live: allAgents.filter(a => a.lifecycle_status === 'live').length,
+                draft: allAgents.filter(a => a.lifecycle_status === 'draft').length,
+                testing: allAgents.filter(a => a.lifecycle_status === 'testing').length
+            };
+            Object.keys(counts).forEach(key => {
+                const el = document.getElementById(`count-${key}`);
+                if (el) el.textContent = counts[key];
+            });
+        }
+        
+        function toggleSelectAll() {
+            const checked = document.getElementById('select-all').checked;
+            document.querySelectorAll('.agent-checkbox').forEach(cb => cb.checked = checked);
+        }
+        
+        // ====== 运营看板 ======
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/admin/ai-agents/dashboard', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    document.getElementById('stat-total').textContent = data.total || 0;
+                    document.getElementById('stat-live').textContent = data.enabled || 0;
+                    document.getElementById('stat-today-chats').textContent = data.todayChats || 0;
+                    document.getElementById('stat-active-agents').textContent = data.activeAgents || 0;
+                }
+            } catch (e) {
+                console.error('Load dashboard error:', e);
+            }
+        }
+        
+        function showDashboard() {
+            document.getElementById('dashboard-modal').style.display = 'block';
+            loadDashboard();
+        }
+        
+        function closeDashboard() {
+            document.getElementById('dashboard-modal').style.display = 'none';
+        }
+        
+        // ====== 其他操作 ======
+        function showAddAgentModal() {
+            alert('新建智能体功能开发中，请使用现有API');
+        }
+        
+        function showBatchImportModal() {
+            alert('批量导入功能开发中');
+        }
+        
+        function viewAgent(id) {
+            window.open(`/api/admin/ai-agents/${id}`, '_blank');
+        }
+        
+        function editAgent(id) {
+            alert(`编辑智能体 ${id}（功能开发中）`);
+        }
+        
+        function deleteAgent(id) {
+            if (confirm('确定要删除该智能体吗？')) {
+                fetch(`/api/admin/ai-agents/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }
+                }).then(() => {
+                    loadAgents();
+                });
+            }
+        }
+    </script>
+</body>
+</html>

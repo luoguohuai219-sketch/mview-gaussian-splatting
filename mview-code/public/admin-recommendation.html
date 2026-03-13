@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体推荐系统管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .version-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 8px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #999;
+        }
+        .chart-container {
+            height: 300px;
+            margin-top: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .test-panel {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #666;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .agent-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .scene-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
+            font-size: 12px;
+            margin: 4px;
+        }
+        .config-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .config-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .config-value {
+            color: #667eea;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            🎯 智能体推荐系统管理
+            <span class="version-badge">v2.0</span>
+        </h1>
+
+        <!-- 统计卡片 -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">📈 覆盖率</div>
+                <div class="stat-number" id="coverageRate">--</div>
+                <div class="stat-label">智能体被推荐覆盖率</div>
+            </div>
+            <div class="card">
+                <div class="card-title">👥 用户画像</div>
+                <div class="stat-number" id="profileCoverage">--</div>
+                <div class="stat-label">用户画像完整度</div>
+            </div>
+            <div class="card">
+                <div class="card-title">🤖 启用智能体</div>
+                <div class="stat-number" id="totalAgents">--</div>
+                <div class="stat-label">可推荐智能体总数</div>
+            </div>
+        </div>
+
+        <!-- 场景统计 -->
+        <div class="card">
+            <div class="card-title">🎬 热门场景统计</div>
+            <div class="chart-container">
+                <canvas id="sceneChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 算法配置 -->
+        <div class="card">
+            <div class="card-title">⚙️ 算法配置</div>
+            <div id="configContainer"></div>
+        </div>
+
+        <!-- 测试面板 -->
+        <div class="card">
+            <div class="card-title">🧪 测试推荐算法</div>
+            <div class="test-panel">
+                <div class="form-group">
+                    <label>用户ID（可选，留空测试冷启动）</label>
+                    <input type="number" id="testUserId" placeholder="留空测试新用户推荐">
+                </div>
+                <div class="form-group">
+                    <label>场景</label>
+                    <select id="testScene">
+                        <option value="">无场景</option>
+                        <option value="feeling_down">心情不好</option>
+                        <option value="want_chat">想聊天</option>
+                        <option value="want_learn">想学习</option>
+                        <option value="want_relax">想放松</option>
+                        <option value="want_inspire">想灵感</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>返回数量</label>
+                    <input type="number" id="testLimit" value="10" min="1" max="50">
+                </div>
+                <button class="btn btn-primary" onclick="testRecommendation()">🚀 测试推荐</button>
+            </div>
+            <div id="testResults"></div>
+        </div>
+
+        <!-- Top智能体 -->
+        <div class="card">
+            <div class="card-title">🏆 Top 推荐智能体</div>
+            <table id="topAgentsTable">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>智能体</th>
+                        <th>被关注数</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        let sceneChart = null;
+
+        // 加载统计数据
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/admin/agent-recommendation/statistics', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.statistics;
+                    document.getElementById('coverageRate').textContent = stats.coverageRate + '%';
+                    document.getElementById('profileCoverage').textContent = stats.profileCoverage + '%';
+                    document.getElementById('totalAgents').textContent = stats.totalEnabledAgents;
+                    
+                    // 渲染场景图表
+                    renderSceneChart(stats.sceneStats);
+                    
+                    // 渲染Top智能体
+                    renderTopAgents(stats.topAgents);
+                }
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        // 加载算法配置
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/admin/agent-recommendation/config', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const config = data.config;
+                    let html = '';
+                    
+                    html += '<div class="config-item"><span class="config-label">算法版本:</span><span class="config-value">' + config.version + '</span></div>';
+                    html += '<div class="config-item"><span class="config-label">个性化权重:</span><span class="config-value">' + (config.weights.personalization * 100) + '%</span></div>';
+                    html += '<div class="config-item"><span class="config-label">质量权重:</span><span class="config-value">' + (config.weights.quality * 100) + '%</span></div>';
+                    html += '<div class="config-item"><span class="config-label">热度权重:</span><span class="config-value">' + (config.weights.popularity * 100) + '%</span></div>';
+                    html += '<div class="config-item"><span class="config-label">新鲜度权重:</span><span class="config-value">' + (config.weights.freshness * 100) + '%</span></div>';
+                    html += '<div class="config-item"><span class="config-label">探索率:</span><span class="config-value">' + (config.explorationRate * 100) + '%</span></div>';
+                    html += '<div class="config-item"><span class="config-label">多样性优化:</span><span class="config-value">' + (config.diversityEnabled ? '✅ 已启用' : '❌ 未启用') + '</span></div>';
+                    
+                    document.getElementById('configContainer').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('加载配置失败:', error);
+            }
+        }
+
+        // 渲染场景图表
+        function renderSceneChart(sceneStats) {
+            const ctx = document.getElementById('sceneChart');
+            if (sceneChart) sceneChart.destroy();
+            
+            sceneChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sceneStats.map(s => s.label),
+                    datasets: [{
+                        label: '使用次数',
+                        data: sceneStats.map(s => s.count),
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // 渲染Top智能体
+        function renderTopAgents(topAgents) {
+            const tbody = document.querySelector('#topAgentsTable tbody');
+            tbody.innerHTML = topAgents.map((agent, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>
+                        ${agent.avatar_url ? `<img src="${agent.avatar_url}" class="agent-avatar" onerror="this.style.display='none'">` : ''}
+                        ${agent.agent_name}
+                    </td>
+                    <td>${agent.follow_count}</td>
+                    <td><button class="btn btn-primary" onclick="classifyAgent(${agent.id})">分类</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // 测试推荐
+        async function testRecommendation() {
+            const userId = document.getElementById('testUserId').value;
+            const scene = document.getElementById('testScene').value;
+            const limit = document.getElementById('testLimit').value;
+            
+            const params = new URLSearchParams();
+            if (userId) params.append('userId', userId);
+            if (scene) params.append('scene', scene);
+            params.append('limit', limit);
+            
+            try {
+                const response = await fetch(`/api/admin/agent-recommendation/test?${params}`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const html = `
+                        <div style="margin-top: 16px; padding: 16px; background: white; border-radius: 8px;">
+                            <h4>测试结果（算法: ${data.algorithm}）</h4>
+                            <p>返回 ${data.agents.length} 个智能体</p>
+                            ${data.agents.map((agent, index) => `
+                                <div style="padding: 8px; border-bottom: 1px solid #eee;">
+                                    ${index + 1}. ${agent.agent_name} 
+                                    ${agent.tags ? agent.tags.map(t => `<span class="scene-tag">${t.tag_name}</span>`).join('') : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    document.getElementById('testResults').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('测试失败:', error);
+                alert('测试失败: ' + error.message);
+            }
+        }
+
+        // 分类智能体
+        async function classifyAgent(agentId) {
+            try {
+                const response = await fetch(`/api/admin/agent-recommendation/classify-agent/${agentId}`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const c = data.classifications;
+                    alert(`智能体分类完成！\n场景: ${c.scenarios.map(s => s.name).join(', ')}\n人群: ${c.demographics.map(d => d.name).join(', ')}\n风格: ${c.styles.map(s => s.name).join(', ')}`);
+                }
+            } catch (error) {
+                console.error('分类失败:', error);
+                alert('分类失败');
+            }
+        }
+
+        // 页面加载时初始化
+        loadStatistics();
+        loadConfig();
+    </script>
+</body>
+</html>

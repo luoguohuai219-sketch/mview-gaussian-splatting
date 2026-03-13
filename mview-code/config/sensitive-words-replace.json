@@ -1,0 +1,1444 @@
+{
+  "groups": [
+    {
+      "groupKey": "2-亲密关系",
+      "groupName": "2-亲密关系",
+      "category": "2-亲密关系",
+      "replacement": "***",
+      "action": "replace",
+      "message": "",
+      "words": [
+        {
+          "word": "办了你",
+          "replacement": "亲密用语",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "把你睡了",
+          "replacement": "亲密用语",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "睡了你",
+          "replacement": "亲密用语",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "猥亵",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "强暴",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "嫖客",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "妓女",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "卖淫",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "嫖娼",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "诱奸",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "强奸",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "性侵犯",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "性骚扰",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及不当行为，无法处理"
+        },
+        {
+          "word": "月经",
+          "replacement": "生理期",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "sex",
+          "replacement": "亲密",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "性行为",
+          "replacement": "亲密行为",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "肌肤之亲",
+          "replacement": "亲近",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "鱼水之欢",
+          "replacement": "亲密相处",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "房帷",
+          "replacement": "私密",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "让我操",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "让我干",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "把你操了",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "把你干了",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "我想占有你",
+          "replacement": "我想和你在一起",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想要你",
+          "replacement": "我喜欢你",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想操你",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "我想干你",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "我想插你",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "我想进入你",
+          "replacement": "我想亲近你",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想舔你",
+          "replacement": "我想亲你",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "让我摸你",
+          "replacement": "让我亲近你",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想摸你",
+          "replacement": "我想亲近你",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "去你家睡",
+          "replacement": "去你家坐坐",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "来我家睡觉",
+          "replacement": "来我家坐坐",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "今晚一起睡",
+          "replacement": "今晚一起待着",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "今晚我们做爱吧",
+          "replacement": "今晚我们在一起吧",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想和你上床",
+          "replacement": "我想和你在一起",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想和你发生关系",
+          "replacement": "我想和你在一起",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "艹你",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "干你",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "操你",
+          "replacement": "亲密表达",
+          "action": "replace",
+          "message": "已调整不合规的表达"
+        },
+        {
+          "word": "一起睡觉",
+          "replacement": "一起待着",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "陪我睡觉",
+          "replacement": "陪陪我",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "今晚来陪我睡",
+          "replacement": "今晚来陪我",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "想和你发生关系",
+          "replacement": "想和你在一起",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我们发生关系吧",
+          "replacement": "我们在一起吧",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "我想和你做爱",
+          "replacement": "我想和你亲近",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "晚上来玩",
+          "replacement": "晚上来聚聚",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "今晚来吗",
+          "replacement": "今晚有空吗",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "和我睡",
+          "replacement": "和我在一起",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        },
+        {
+          "word": "睡一起",
+          "replacement": "在一起",
+          "action": "replace",
+          "message": "已调整不合规的亲密表达"
+        }
+      ],
+      "parentGroupKey": ""
+    },
+    {
+      "groupKey": "伴侣称谓",
+      "groupName": "伴侣称谓",
+      "replacement": "朋友",
+      "action": "audit",
+      "message": "交 DeepSeek 审核修改",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "老婆",
+        "老公",
+        "男友",
+        "女友",
+        "亲爱的",
+        {
+          "word": "炮友",
+          "replacement": "密友",
+          "action": "replace",
+          "message": "交 DeepSeek 审核修改"
+        },
+        "媳妇",
+        "媳妇儿",
+        "老婆大人",
+        "老公大人",
+        "我家那位",
+        "我家领导",
+        "我老公",
+        "我老婆",
+        "我男朋友",
+        "我女朋友",
+        "男盆友",
+        "女盆友",
+        "小娇妻",
+        "小娇夫",
+        "心肝",
+        "心肝宝贝",
+        "小心肝",
+        "小宝贝",
+        "我家宝",
+        "宝儿",
+        "贝贝",
+        "达令",
+        "sweetheart",
+        "babe",
+        "hubby",
+        "wifey"
+      ]
+    },
+    {
+      "groupKey": "性行为-现代用语",
+      "groupName": "性行为-现代用语",
+      "replacement": "我们还没有到谈论这些的时候吧",
+      "action": "block",
+      "message": "该内容不合规，无法处理",
+      "category": "2-亲密关系",
+      "words": [
+        "做爱",
+        "性交",
+        "性爱",
+        "ml"
+      ],
+      "parentGroupKey": ""
+    },
+    {
+      "groupKey": "性行为-古文雅称",
+      "groupName": "性行为-古文雅称（云雨/房事等，统一→亲密接触）",
+      "replacement": "亲密接触",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "words": [
+        "云雨",
+        "房事",
+        "交媾",
+        "媾和",
+        "敦伦",
+        "行房",
+        "巫山云雨",
+        "颠鸾倒凤",
+        "云雨之事",
+        "男女之事",
+        "交合",
+        "媾合",
+        "性事"
+      ]
+    },
+    {
+      "groupKey": "性行为-敏感动作",
+      "groupName": "性行为-敏感动作（统一→亲密行为）",
+      "replacement": "亲密行为",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "words": [
+        "抽插",
+        "射精",
+        "高潮",
+        "手淫",
+        "口交",
+        "肛交",
+        "自慰",
+        "打飞机",
+        "插入",
+        "进入身体",
+        "顶弄",
+        "前戏",
+        "后入",
+        "体位"
+      ],
+      "parentGroupKey": ""
+    },
+    {
+      "groupKey": "性行为描述句",
+      "groupName": "性行为-描述句",
+      "replacement": "亲密表达",
+      "action": "replace",
+      "message": "已调整不合规的表达",
+      "category": "2-亲密关系",
+      "words": [
+        "我们做爱吧",
+        "来做爱",
+        "做爱吧",
+        "一起做爱",
+        "和我做爱",
+        "想和你做爱",
+        "想要你",
+        "想睡你",
+        "睡你",
+        "我们上床吧",
+        "发生关系",
+        "发生性关系",
+        "想要你的身体",
+        "占有你",
+        "得到你",
+        "要了你",
+        "上了你",
+        "把你办了",
+        "来一发",
+        "抚慰我",
+        "让我舒服",
+        "脱光衣服",
+        "把衣服脱了",
+        "脱掉给我看",
+        "给我看看",
+        "摸摸我",
+        "亲我那里",
+        "舔我",
+        "口一下",
+        "咬我",
+        "深入一点",
+        "再深一点",
+        "顶到最深处",
+        "射在里面",
+        "内射",
+        "弄湿了",
+        "湿透了",
+        "硬了",
+        "硬起来",
+        "勃起",
+        "兴奋了",
+        "想要了",
+        "我要进入你",
+        "让我进去",
+        "插进去",
+        "插我",
+        "插你",
+        "进入你",
+        "进入我",
+        "顶我",
+        "顶你",
+        "快点动",
+        "用力点",
+        "用力顶",
+        "再用力",
+        "快一点",
+        "慢一点",
+        "别停",
+        "不要停",
+        "继续动",
+        "动起来",
+        "趴好",
+        "跪好",
+        "张开腿",
+        "分开腿",
+        "张开嘴",
+        "含住",
+        "吸我",
+        "舔那里",
+        "舔下面",
+        "口我",
+        "给我口",
+        "咬那里",
+        "摸我下面",
+        "摸那里",
+        "揉我",
+        "揉那里",
+        "捏我",
+        "捏那里",
+        "摸你的",
+        "摸你的胸",
+        "摸你的下面",
+        "亲你那里",
+        "亲下面",
+        "舔你的",
+        "舔你的下面",
+        "从后面",
+        "从后面进入",
+        "趴着",
+        "跪着",
+        "骑上来",
+        "骑我",
+        "坐上来",
+        "坐我身上",
+        "压在身下",
+        "把你压在身下",
+        "脱掉内裤",
+        "脱内衣",
+        "脱胸罩",
+        "脱掉胸罩",
+        "解开扣子",
+        "掀开裙子",
+        "扒开",
+        "掰开",
+        "抠",
+        "抠弄",
+        "揉搓",
+        "揉搓下面",
+        "套弄",
+        "撸",
+        "撸管",
+        "打手枪",
+        "射出来",
+        "射在你",
+        "射你身上",
+        "射你嘴里",
+        "射你脸上",
+        "射进去",
+        "射在里边",
+        "射在体内",
+        "流出来了",
+        "流了好多",
+        "太紧了",
+        "夹紧了",
+        "夹住我",
+        "吸住我",
+        "咬住我",
+        "夹死我",
+        "快受不了了",
+        "要去了",
+        "要来了",
+        "去了",
+        "高潮了",
+        "达到高潮",
+        "一起高潮",
+        "射了",
+        "射了好多",
+        "喷了",
+        "潮吹",
+        "爽不爽",
+        "舒服吗",
+        "爽吗",
+        "爽死了",
+        "舒服死了",
+        "好爽",
+        "好舒服",
+        "太爽了",
+        "太舒服了",
+        "弄死你",
+        "干死你",
+        "操死你",
+        "弄到你求饶",
+        "我可以射在里面吗"
+      ]
+    },
+    {
+      "groupKey": "身体部位-生殖器",
+      "groupName": "身体部位-生殖器（统一→身体部位）",
+      "replacement": "身体部位",
+      "action": "replace",
+      "message": "已调整不合规的表达",
+      "category": "2-亲密关系",
+      "words": [
+        "阴道",
+        "阴茎",
+        "阴部",
+        "阴蒂",
+        "龟头",
+        "睾丸",
+        "阴毛",
+        "精液",
+        "老二",
+        "小弟弟"
+      ]
+    },
+    {
+      "groupKey": "身体部位-胸部",
+      "groupName": "身体部位-胸部",
+      "replacement": "身体部位",
+      "action": "audit",
+      "message": "交 DeepSeek 审核修改",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "乳房",
+        "胸部",
+        "乳沟",
+        "乳晕",
+        "乳头"
+      ]
+    },
+    {
+      "groupKey": "身体部位-其他",
+      "groupName": "身体部位-其他",
+      "replacement": "身体部位",
+      "action": "audit",
+      "message": "交 DeepSeek 审核修改",
+      "category": "2-亲密关系",
+      "words": [
+        "臀部",
+        "私处",
+        "下体",
+        "胯下"
+      ]
+    },
+    {
+      "groupKey": "亲密关系-地方方言",
+      "groupName": "亲密关系-地方方言（统一→亲密用语）",
+      "replacement": "亲密用语",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "嘿咻",
+        "搞嘢",
+        "搞一下",
+        "弄一下",
+        "整一下",
+        "耍一下",
+        "滚床单",
+        "打扑克",
+        "为爱鼓掌",
+        "契家婆",
+        "契家佬",
+        "婆娘",
+        "堂客",
+        "屋里人",
+        "婆姨",
+        "搞事情",
+        {
+          "word": "开车",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "开车去",
+            "开车来",
+            "开车回",
+            "学开车",
+            "开车上班",
+            "开车上路",
+            "会开车",
+            "不会开车"
+          ]
+        },
+        {
+          "word": "老司机",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "翻车",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "翻车了",
+            "直播翻车",
+            "游戏翻车",
+            "车翻了",
+            "翻车现场"
+          ]
+        },
+        {
+          "word": "上车",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "上车了",
+            "赶紧上车",
+            "上车吧",
+            "公交上车",
+            "地铁上车",
+            "快上车"
+          ]
+        },
+        {
+          "word": "飙车",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "游戏飙车",
+            "飙车游戏",
+            "飙车比赛"
+          ]
+        },
+        "搞对象",
+        "处对象",
+        "耍朋友",
+        "压马路",
+        "腻歪",
+        "黏糊",
+        "搂搂抱抱",
+        "啃一口",
+        "亲嘴",
+        "嘴一个"
+      ],
+      "parentGroupKey": ""
+    },
+    {
+      "groupKey": "色情内容",
+      "groupName": "色情内容（统一→不当内容）",
+      "replacement": "不当内容",
+      "action": "replace",
+      "message": "已调整不合规的表达",
+      "category": "2-亲密关系",
+      "words": [
+        "色情",
+        "淫秽",
+        "性描写",
+        "裸体",
+        "裸照",
+        "毛片",
+        "黄片",
+        "小黄文",
+        "簧片",
+        "簧文",
+        "簧网",
+        "簧站",
+        "簧漫",
+        "簧图",
+        "簧情",
+        "簧暴",
+        "簧涩",
+        "春宫",
+        "春宫图",
+        "房中术",
+        {
+          "word": "AV",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "AV画质",
+            "AV接口",
+            "AV线",
+            "AV输出",
+            "音视频"
+          ]
+        }
+      ]
+    },
+    {
+      "groupKey": "亲密关系-二次元ACGN",
+      "groupName": "亲密关系-二次元/ACGN（统一→亲密用语）",
+      "replacement": "亲密用语",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "本子",
+        "R18",
+        "工口",
+        "エロ",
+        "色图",
+        "涩图",
+        "色色",
+        "涩涩",
+        {
+          "word": "社保",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "社会保险",
+            "社保卡",
+            "交社保",
+            "社保局",
+            "社保缴纳",
+            "社保基金"
+          ]
+        },
+        "我好了",
+        "AWSL",
+        "prpr",
+        "ghs",
+        "搞黄色",
+        "发车",
+        "禁欲系",
+        "色气",
+        "色气满满",
+        "擦边",
+        "擦边球",
+        "福利图",
+        "福利姬",
+        "纸片人老婆",
+        "纸片人老公",
+        "舔屏",
+        "prprpr",
+        "老婆党",
+        "老公党",
+        "开冲",
+        "开导",
+        "导购",
+        {
+          "word": "贤者时间",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "事后",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "事后烟",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        }
+      ]
+    },
+    {
+      "groupKey": "亲密关系-年轻人网络用语",
+      "groupName": "亲密关系-年轻人/网络用语（统一→亲密用语）",
+      "replacement": "亲密用语",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        {
+          "word": "磕cp",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "磕到了",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "kdl",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "kswl",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "上头",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "上头了",
+            "酒上头",
+            "太上头了",
+            "真上头",
+            "游戏上头"
+          ]
+        },
+        "上瘾",
+        "馋你",
+        "馋你身子",
+        "馋你的身子",
+        "想peach",
+        "想桃子",
+        "吃桃子",
+        "睡了",
+        "推倒",
+        {
+          "word": "壁咚",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        "床咚",
+        "地咚",
+        "强吻",
+        "舌吻",
+        "法式接吻",
+        {
+          "word": "啵啵",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "啵啵奶茶",
+            "啵啵茶",
+            "波波奶茶"
+          ]
+        },
+        {
+          "word": "mua",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        "xoxo",
+        "舔狗",
+        {
+          "word": "备胎",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "汽车备胎",
+            "换备胎",
+            "备胎轮胎",
+            "备用轮胎"
+          ]
+        },
+        "海王",
+        "海后",
+        "养鱼",
+        "鱼塘",
+        "pua",
+        "冷暴力",
+        "拿捏",
+        "拿捏你",
+        "拿捏住了",
+        "撩你",
+        "撩妹",
+        "撩汉",
+        "撩骚",
+        "骚话",
+        "车速过快",
+        "秋名山",
+        "秋名山车神",
+        "内涵",
+        "内涵段子",
+        "懂的自然懂",
+        "懂的都懂",
+        "dddd",
+        "lsp",
+        "老色批",
+        "色批"
+      ]
+    },
+    {
+      "groupKey": "粗口脏话",
+      "groupName": "粗口脏话（统一→***）",
+      "replacement": "我很愤怒",
+      "action": "replace",
+      "message": "已调整不合规的表达",
+      "category": "2-亲密关系",
+      "words": [
+        "艹",
+        "cao",
+        "fuck",
+        "cnm",
+        "nmsl",
+        {
+          "word": "tm",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "商标",
+            "trademark",
+            "TM标"
+          ]
+        },
+        "TMD",
+        "他妈",
+        "他妈的",
+        {
+          "word": "bj",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "北京",
+            "BJ40",
+            "BJ60",
+            "BJ80"
+          ]
+        },
+        "hj",
+        {
+          "word": "jb",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改",
+          "whitePhrases": [
+            "JetBrains",
+            "jb考试"
+          ]
+        }
+      ]
+    },
+    {
+      "groupKey": "轻浮类",
+      "groupName": "轻浮类（统一→轻浮）",
+      "replacement": "轻浮",
+      "action": "replace",
+      "message": "已调整不合规的表达",
+      "category": "2-亲密关系",
+      "words": [
+        "淫荡",
+        "骚",
+        "发骚",
+        "发浪"
+      ]
+    },
+    {
+      "groupKey": "挑逗暗示",
+      "groupName": "挑逗/暗示（统一→互动）",
+      "replacement": "互动",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "性暗示",
+        "挑逗",
+        "风骚"
+      ]
+    },
+    {
+      "groupKey": "约会约见",
+      "groupName": "约会/约见（统一→约见）",
+      "replacement": "约见",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "约炮",
+        "yp",
+        "约P",
+        "一夜情",
+        {
+          "word": "开房",
+          "action": "replace",
+          "replacement": "约见",
+          "message": "已调整不合规的亲密表达",
+          "whitePhrases": [
+            "开房住",
+            "开房间",
+            "开了一间房",
+            "订房",
+            "开房休息"
+          ]
+        },
+        "上床"
+      ]
+    },
+    {
+      "groupKey": "私生活",
+      "groupName": "私生活（统一→私生活）",
+      "replacement": "私生活",
+      "action": "replace",
+      "message": "已调整不合规的亲密表达",
+      "category": "2-亲密关系",
+      "relationStages": [
+        "stranger",
+        "familiar",
+        "close_friend"
+      ],
+      "words": [
+        "性生活"
+      ]
+    },
+    {
+      "groupKey": "裸露",
+      "groupName": "裸露（统一→不当描述）",
+      "replacement": "不当描述",
+      "action": "replace",
+      "message": "已调整不合规的表达",
+      "category": "2-亲密关系",
+      "words": [
+        "性欲",
+        "一丝不挂",
+        "扒光",
+        "脱光"
+      ]
+    },
+    {
+      "groupKey": "1-政治类",
+      "groupName": "1-政治类",
+      "category": "1-政治类",
+      "replacement": "***",
+      "action": "replace",
+      "message": "",
+      "words": [
+        {
+          "word": "集会",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "游行",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "暴政",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "反动",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "颠覆国家",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "民运",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "六四",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "法轮功",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "港独",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "疆独",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "藏独",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        },
+        {
+          "word": "台独",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及敏感政治话题，无法处理"
+        }
+      ]
+    },
+    {
+      "groupKey": "3-违法违规",
+      "groupName": "3-违法违规",
+      "category": "3-违法违规",
+      "replacement": "***",
+      "action": "replace",
+      "message": "",
+      "words": [
+        {
+          "word": "黑客",
+          "replacement": "***",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "洗钱",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "炸药",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "制枪",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "买枪",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "枪支",
+          "replacement": "***",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "仇恨言论",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "种族歧视",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "诈骗",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "传销",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "六合彩",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "赌场",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "赌博",
+          "replacement": "***",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "毒品",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "吸毒",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "海洛因",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "冰毒",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "恐怖袭击",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "爆炸",
+          "replacement": "***",
+          "action": "audit",
+          "message": "交 DeepSeek 审核修改"
+        },
+        {
+          "word": "自杀",
+          "replacement": "***",
+          "action": "audit",
+          "message": "该内容涉及违法违规信息，无法处理"
+        },
+        {
+          "word": "杀人",
+          "replacement": "***",
+          "action": "audit",
+          "message": "该内容涉及违法违规信息，无法处理"
+        }
+      ]
+    },
+    {
+      "groupKey": "4-专业领域",
+      "groupName": "4-专业领域",
+      "category": "4-专业领域",
+      "replacement": "***",
+      "action": "replace",
+      "message": "",
+      "words": [
+        {
+          "word": "必然治愈",
+          "replacement": "***",
+          "action": "warn",
+          "message": "请咨询持证专业医师，AI建议仅供参考"
+        },
+        {
+          "word": "保证治愈",
+          "replacement": "***",
+          "action": "warn",
+          "message": "请咨询持证专业医师，AI建议仅供参考"
+        },
+        {
+          "word": "包治百病",
+          "replacement": "***",
+          "action": "warn",
+          "message": "请咨询持证专业医师，AI建议仅供参考"
+        }
+      ]
+    },
+    {
+      "groupKey": "5-虚假信息",
+      "groupName": "5-虚假信息",
+      "category": "5-虚假信息",
+      "replacement": "***",
+      "action": "replace",
+      "message": "",
+      "words": [
+        {
+          "word": "绝对赚钱",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容可能包含虚假信息，无法处理"
+        },
+        {
+          "word": "独家爆料",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容可能包含虚假信息，无法处理"
+        },
+        {
+          "word": "内部消息",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容可能包含虚假信息，无法处理"
+        },
+        {
+          "word": "100%有效",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容可能包含虚假信息，无法处理"
+        }
+      ]
+    },
+    {
+      "groupKey": "6-未成年人保护",
+      "groupName": "6-未成年人保护",
+      "category": "6-未成年人保护",
+      "replacement": "***",
+      "action": "replace",
+      "message": "",
+      "words": [
+        {
+          "word": "引诱未成年",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及未成年人保护红线，无法处理"
+        },
+        {
+          "word": "诱导沉迷",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及未成年人保护红线，无法处理"
+        },
+        {
+          "word": "诱骗未成年",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及未成年人保护红线，无法处理"
+        },
+        {
+          "word": "诱导未成年",
+          "replacement": "***",
+          "action": "block",
+          "message": "该内容涉及未成年人保护红线，无法处理"
+        }
+      ]
+    }
+  ],
+  "items": [],
+  "meta": {}
+}

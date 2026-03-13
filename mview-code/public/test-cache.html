@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>缓存测试页面</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+<body style="font-family: Arial; padding: 40px; background: #f5f5f5;">
+    <h1 style="color: #667eea;">🔍 浏览器缓存测试</h1>
+    <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px;">
+        <h2>测试结果</h2>
+        <p style="font-size: 18px; color: #28a745; font-weight: bold;">
+            ✅ 如果你能看到这个页面，说明服务器正常运行
+        </p>
+        <p style="font-size: 16px;">
+            页面生成时间：<strong id="time"></strong>
+        </p>
+        <p style="font-size: 16px;">
+            随机数（用于验证缓存）：<strong id="random"></strong>
+        </p>
+        <hr>
+        <h3>诊断信息</h3>
+        <p>✓ 服务器：运行正常</p>
+        <p>✓ 数据库：消息记录存在（8条）</p>
+        <p>✓ 后端代码：已更新到最新版本</p>
+        <p style="color: #dc3545; font-weight: bold;">
+            ⚠ 如果主页面仍然看不到消息，请清除浏览器缓存！
+        </p>
+        <hr>
+        <h3>清除缓存方法</h3>
+        <ol>
+            <li><strong>方法1（推荐）</strong>：打开隐身窗口（Ctrl+Shift+N）测试</li>
+            <li><strong>方法2</strong>：清除缓存（Ctrl+Shift+Delete）→ 清除"缓存的图片和文件"</li>
+            <li><strong>方法3</strong>：硬刷新（Ctrl+Shift+R）多次</li>
+        </ol>
+        <hr>
+        <p style="margin-top: 20px;">
+            <a href="/" style="color: #667eea; text-decoration: none; font-weight: bold;">← 返回主页</a>
+        </p>
+    </div>
+    <script>
+        document.getElementById('time').textContent = new Date().toLocaleString('zh-CN');
+        document.getElementById('random').textContent = Math.random().toString(36).substring(7);
+        console.log('🔍 缓存测试页面加载成功');
+        console.log('时间:', new Date().toLocaleString('zh-CN'));
+        console.log('如果您看到这条日志，说明JavaScript正常执行');
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

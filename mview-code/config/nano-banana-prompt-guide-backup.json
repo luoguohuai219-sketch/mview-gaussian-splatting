@@ -1,0 +1,9 @@
+{
+  "sourceUrl": "https://nanobanana.io/zh/prompt-guide",
+  "fetchedAt": "2026-02-09T08:52:11.406Z",
+  "snippets": {
+    "subject": "主体开始，添加重要的细节，然后使用约束条件来缩小输出范围。这种方法能提高一致性，减少“差不多但不太对”的结果。",
+    "action": "动作与关系：\\\",{\\\"children\\\":[[\\\"$\\\",\\\"span\\\",null,{\\\"className\\\":\\\"font-semibold text-white\\\",\\\"children\\\":[\\\"动作与关系：\\\",\\\" \\\"]}],\\\"正在做什么，以及如何与其他人/物体互动\\\"]}],[\\\"$\\",
+    "template": null
+  }
+}

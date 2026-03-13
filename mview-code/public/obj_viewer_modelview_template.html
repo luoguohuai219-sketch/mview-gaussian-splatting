@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D时装换装器</title>
+    <link rel="stylesheet" href="styles.css?v=2.2">
+    <!-- Three.js 本地库 -->
+    <script src="libs/three/three.min.js"></script>
+    <script src="libs/three/OBJLoader.js"></script>
+    <script src="libs/three/OrbitControls.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>3D时装换装器</h1>
+            </div>
+            <div class="header-controls">
+                <button id="loadBaseModel" class="btn btn-primary">加载人体模型</button>
+                <button id="importOutfit" class="btn btn-primary">导入组合</button>
+                <button id="saveOutfit" class="btn btn-secondary">保存组合</button>
+                <button id="resetOutfit" class="btn btn-warning">重置</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- 左侧三列时装库面板 -->
+            <aside class="sidebar">
+                <div class="sidebar-columns">
+                    <!-- 第一列：场景分类 -->
+                    <div class="column-1">
+                        <h3>场景分类</h3>
+                        <div class="body-parts">
+                            <button class="body-part active" data-category="realistic">真实场景</button>
+                            <button class="body-part" data-category="movie">影视场景</button>
+                            <button class="body-part" data-category="anime">动漫场景</button>
+                            <button class="body-part" data-category="memorable">纪念时刻</button>
+                            <button class="body-part" data-category="cat">猫猫场景</button>
+                            <button class="body-part" data-category="dog">狗狗场景</button>
+                            <button class="body-part" data-category="pets">其他宠物</button>
+                        </div>
+                    </div>
+
+                    <!-- 第二列：场景子分类 -->
+                    <div class="column-2">
+                        <h3>场景类型</h3>
+                        <div class="subcategories" id="subcategories">
+                            <!-- 场景类型将通过JavaScript动态加载 -->
+                        </div>
+                    </div>
+
+                    <!-- 第三列：场景模型 -->
+                    <div class="column-3">
+                        <h3>场景模型</h3>
+                        <div class="items-grid" id="itemsGrid">
+                            <!-- 场景模型将通过JavaScript动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 中间3D预览区域 -->
+            <main class="viewer-container">
+                <div id="viewer" class="viewer">
+                    <!-- Three.js 3D场景将在这里渲染 -->
+                </div>
+                <div class="viewer-controls">
+                    <button id="resetCamera" class="btn btn-small">重置视角</button>
+                    <button id="saveCameraView" class="btn btn-small btn-success">保存视角</button>
+                    <button id="toggleWireframe" class="btn btn-small">线框模式</button>
+                    <button id="toggleGrid" class="btn btn-small">隐藏网格</button>
+                    <button id="toggleLighting" class="btn btn-small">切换光照</button>
+                    <button id="openLightingPanel" class="btn btn-small">灯光控制</button>
+                    <button id="openMaterialPanel" class="btn btn-small">材质控制</button>
+                    <button id="diagnoseMaterials" class="btn btn-small">诊断材质</button>
+                    <button id="toggleNormalMap" class="btn btn-small">法线贴图</button>
+                <button id="toggleQuality" class="btn btn-small">切换质量</button>
+                <button id="undoBtn" class="btn btn-small" disabled>撤销</button>
+                <button id="redoBtn" class="btn btn-small" disabled>重做</button>
+                <button id="refreshResources" class="btn btn-small">刷新资源</button>
+                </div>
+            </main>
+
+            <!-- 右侧当前场景模型面板 -->
+            <aside class="current-outfit">
+                <h3>当前场景模型</h3>
+                <div class="outfit-items" id="outfitItems">
+                    <!-- 模型列表将通过JavaScript动态生成 -->
+                    <div class="empty-models-message" id="emptyModelsMessage">
+                        <p>暂无加载的模型</p>
+                        <p class="hint">点击"加载人体模型"或选择场景模型来添加</p>
+                    </div>
+                </div>
+            </aside>
+                
+                <div class="outfit-actions">
+                    <button id="exportModels" class="btn btn-primary">导出模型</button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 灯光控制面板（模态对话框） -->
+        <div id="lightingPanel" class="modal hidden">
+            <div class="modal-content" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h2>灯光控制</h2>
+                    <button class="modal-close" id="closeLightingPanel">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="lighting-controls">
+                        <!-- 环境光 -->
+                        <div class="light-control-group">
+                            <h4>环境光 (Ambient Light)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="ambientIntensity" min="0" max="2" step="0.1" value="0.4">
+                                <span id="ambientIntensityValue">0.4</span>
+                            </div>
+                        </div>
+
+                        <!-- 半球光 -->
+                        <div class="light-control-group">
+                            <h4>半球光 (Hemisphere Light)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="hemisphereIntensity" min="0" max="2" step="0.1" value="0.6">
+                                <span id="hemisphereIntensityValue">0.6</span>
+                            </div>
+                            <div class="control-row">
+                                <label>天空色:</label>
+                                <input type="color" id="hemisphereSkyColor" value="#ffffff">
+                            </div>
+                            <div class="control-row">
+                                <label>地面色:</label>
+                                <input type="color" id="hemisphereGroundColor" value="#444444">
+                            </div>
+                        </div>
+
+                        <!-- 主光源 -->
+                        <div class="light-control-group">
+                            <h4>主光源 (Key Light)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="keyLightIntensity" min="0" max="3" step="0.1" value="1.2">
+                                <span id="keyLightIntensityValue">1.2</span>
+                            </div>
+                            <div class="control-row">
+                                <label>位置 X:</label>
+                                <input type="number" id="keyLightX" step="0.5" value="5">
+                            </div>
+                            <div class="control-row">
+                                <label>位置 Y:</label>
+                                <input type="number" id="keyLightY" step="0.5" value="8">
+                            </div>
+                            <div class="control-row">
+                                <label>位置 Z:</label>
+                                <input type="number" id="keyLightZ" step="0.5" value="5">
+                            </div>
+                        </div>
+
+                        <!-- 左侧补光 -->
+                        <div class="light-control-group">
+                            <h4>左侧补光 (Fill Light 1)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="fillLight1Intensity" min="0" max="2" step="0.1" value="0.5">
+                                <span id="fillLight1IntensityValue">0.5</span>
+                            </div>
+                        </div>
+
+                        <!-- 右侧补光 -->
+                        <div class="light-control-group">
+                            <h4>右侧补光 (Fill Light 2)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="fillLight2Intensity" min="0" max="2" step="0.1" value="0.4">
+                                <span id="fillLight2IntensityValue">0.4</span>
+                            </div>
+                        </div>
+
+                        <!-- 背光 -->
+                        <div class="light-control-group">
+                            <h4>背光 (Back Light)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="backLightIntensity" min="0" max="2" step="0.1" value="0.3">
+                                <span id="backLightIntensityValue">0.3</span>
+                            </div>
+                        </div>
+
+                        <!-- 顶部补光 -->
+                        <div class="light-control-group">
+                            <h4>顶部补光 (Top Light)</h4>
+                            <div class="control-row">
+                                <label>强度:</label>
+                                <input type="range" id="topLightIntensity" min="0" max="2" step="0.1" value="0.3">
+                                <span id="topLightIntensityValue">0.3</span>
+                            </div>
+                        </div>
+
+                        <!-- 渲染器设置 -->
+                        <div class="light-control-group">
+                            <h4>渲染器设置</h4>
+                            <div class="control-row">
+                                <label>曝光度:</label>
+                                <input type="range" id="rendererExposure" min="0" max="2" step="0.1" value="1.0">
+                                <span id="rendererExposureValue">1.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="resetLighting" class="btn btn-warning">重置为默认值</button>
+                    <button id="closeLightingPanelBtn" class="btn btn-primary">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 材质控制面板（模态对话框） -->
+        <div id="materialPanel" class="modal hidden">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h2>材质控制</h2>
+                    <button class="modal-close" id="closeMaterialPanel">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="material-controls">
+                        <!-- 模型选择 -->
+                        <div class="light-control-group">
+                            <h4>目标模型</h4>
+                            <div class="control-row">
+                                <label>应用范围:</label>
+                                <select id="materialTarget" style="flex: 1; padding: 0.4rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; color: #fff;">
+                                    <option value="all">所有模型</option>
+                                    <option value="selected">选中模型</option>
+                                </select>
+                            </div>
+                            <div class="control-row">
+                                <label>模型列表:</label>
+                                <select id="materialModelSelect" style="flex: 1; padding: 0.4rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; color: #fff;">
+                                    <option value="">-- 选择模型 --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- PBR模式 -->
+                        <div class="light-control-group">
+                            <h4>渲染模式</h4>
+                            <div class="control-row">
+                                <label>PBR模式:</label>
+                                <input type="checkbox" id="pbrEnabled" checked>
+                                <span id="pbrEnabledValue">启用</span>
+                            </div>
+                            <div class="control-row">
+                                <label>法线贴图:</label>
+                                <input type="checkbox" id="normalMapEnabled" checked>
+                                <span id="normalMapEnabledValue">启用</span>
+                            </div>
+                        </div>
+
+                        <!-- 基础颜色 -->
+                        <div class="light-control-group">
+                            <h4>基础颜色</h4>
+                            <div class="control-row">
+                                <label>颜色:</label>
+                                <input type="color" id="materialColor" value="#ffffff">
+                            </div>
+                        </div>
+
+                        <!-- PBR参数 -->
+                        <div class="light-control-group" id="pbrParams">
+                            <h4>PBR参数</h4>
+                            <div class="control-row">
+                                <label>金属度:</label>
+                                <input type="range" id="materialMetalness" min="0" max="1" step="0.01" value="0.0">
+                                <span id="materialMetalnessValue">0.0</span>
+                            </div>
+                            <div class="control-row">
+                                <label>粗糙度:</label>
+                                <input type="range" id="materialRoughness" min="0" max="1" step="0.01" value="0.5">
+                                <span id="materialRoughnessValue">0.5</span>
+                            </div>
+                        </div>
+
+                        <!-- 传统材质参数 -->
+                        <div class="light-control-group" id="phongParams" style="display: none;">
+                            <h4>传统材质参数</h4>
+                            <div class="control-row">
+                                <label>高光强度:</label>
+                                <input type="range" id="materialShininess" min="0" max="100" step="1" value="30">
+                                <span id="materialShininessValue">30</span>
+                            </div>
+                            <div class="control-row">
+                                <label>高光颜色:</label>
+                                <input type="color" id="materialSpecular" value="#111111">
+                            </div>
+                        </div>
+
+                        <!-- 贴图强度 -->
+                        <div class="light-control-group">
+                            <h4>贴图强度</h4>
+                            <div class="control-row">
+                                <label>法线强度:</label>
+                                <input type="range" id="normalScale" min="0" max="2" step="0.1" value="1.0">
+                                <span id="normalScaleValue">1.0</span>
+                            </div>
+                            <div class="control-row">
+                                <label>AO强度:</label>
+                                <input type="range" id="aoMapIntensity" min="0" max="2" step="0.1" value="1.0">
+                                <span id="aoMapIntensityValue">1.0</span>
+                            </div>
+                        </div>
+
+                        <!-- 其他参数 -->
+                        <div class="light-control-group">
+                            <h4>其他参数</h4>
+                            <div class="control-row">
+                                <label>透明度:</label>
+                                <input type="range" id="materialOpacity" min="0" max="1" step="0.01" value="1.0">
+                                <span id="materialOpacityValue">1.0</span>
+                            </div>
+                            <div class="control-row">
+                                <label>自发光:</label>
+                                <input type="range" id="materialEmissiveIntensity" min="0" max="1" step="0.01" value="0.0">
+                                <span id="materialEmissiveIntensityValue">0.0</span>
+                            </div>
+                            <div class="control-row">
+                                <label>自发光颜色:</label>
+                                <input type="color" id="materialEmissiveColor" value="#000000">
+                            </div>
+                        </div>
+
+                        <!-- 色彩空间和伽马 -->
+                        <div class="light-control-group">
+                            <h4>色彩空间和伽马</h4>
+                            <div class="control-row">
+                                <label>颜色贴图色彩空间:</label>
+                                <select id="diffuseColorSpace" style="flex: 1; padding: 0.4rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; color: #fff;">
+                                    <option value="SRGBColorSpace">sRGB</option>
+                                    <option value="LinearSRGBColorSpace">Linear sRGB</option>
+                                </select>
+                            </div>
+                            <div class="control-row">
+                                <label>非颜色贴图色彩空间:</label>
+                                <select id="nonColorColorSpace" style="flex: 1; padding: 0.4rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; color: #fff;">
+                                    <option value="LinearSRGBColorSpace">Linear sRGB</option>
+                                    <option value="SRGBColorSpace">sRGB</option>
+                                </select>
+                            </div>
+                            <div class="control-row">
+                                <label>渲染器输出色彩空间:</label>
+                                <select id="rendererColorSpace" style="flex: 1; padding: 0.4rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; color: #fff;">
+                                    <option value="SRGBColorSpace">sRGB</option>
+                                    <option value="LinearSRGBColorSpace">Linear sRGB</option>
+                                </select>
+                            </div>
+                            <div class="control-row">
+                                <label>伽马校正:</label>
+                                <input type="range" id="gammaCorrection" min="1.0" max="2.5" step="0.1" value="2.2">
+                                <span id="gammaCorrectionValue">2.2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="resetMaterial" class="btn btn-warning">重置为默认值</button>
+                    <button id="closeMaterialPanelBtn" class="btn btn-primary">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载指示器 -->
+        <div id="loadingIndicator" class="loading-indicator hidden">
+            <div class="spinner"></div>
+            <p>加载中...</p>
+        </div>
+
+    </div>
+
+    <script src="app.js?v=5.3"></script>
+    <script src="debug_preview_cleanup.js"></script>
+</body>
+</html>
+

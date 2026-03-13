@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试模板编辑功能</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .info { background: #d1ecf1; border-color: #bee5eb; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 模板编辑功能诊断工具</h1>
+    
+    <div class="test-section info">
+        <h3>📋 诊断步骤</h3>
+        <p>点击下面的按钮逐步测试各个功能</p>
+    </div>
+
+    <div class="test-section">
+        <h3>1️⃣ 测试获取模板列表 API</h3>
+        <button onclick="testGetTemplates()">测试获取模板列表</button>
+        <div id="result-templates"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2️⃣ 测试获取单个模板 API</h3>
+        <label>模板ID: <input type="number" id="template-id" value="1" style="width: 100px;"></label>
+        <button onclick="testGetTemplate()">测试获取模板详情</button>
+        <div id="result-template"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3️⃣ 测试获取分类 API</h3>
+        <button onclick="testGetCategories()">测试获取分类</button>
+        <div id="result-categories"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>4️⃣ 测试获取标签 API</h3>
+        <button onclick="testGetTags()">测试获取标签</button>
+        <div id="result-tags"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>5️⃣ 测试模态框功能</h3>
+        <button onclick="testModal()">打开模拟编辑模态框</button>
+        <div id="result-modal"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>6️⃣ 测试 DOM 元素存在性</h3>
+        <button onclick="testDOMElements()">检查必需的 DOM 元素</button>
+        <div id="result-dom"></div>
+    </div>
+
+    <!-- 模拟模态框 -->
+    <div id="test-modal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border: 2px solid #007bff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10000;">
+        <h2>✅ 模态框测试成功</h2>
+        <p>如果您能看到这个弹窗，说明模态框功能正常。</p>
+        <button onclick="closeTestModal()">关闭</button>
+    </div>
+    <div id="test-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999;"></div>
+
+    <script>
+        async function testGetTemplates() {
+            const resultDiv = document.getElementById('result-templates');
+            resultDiv.innerHTML = '<p>⏳ 测试中...</p>';
+            
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates');
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <p>✅ API 响应成功</p>
+                            <p>总模板数: ${data.data?.length || 0}</p>
+                            <pre>${JSON.stringify(data.data?.slice(0, 2), null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <p>❌ API 返回错误</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <p>❌ 请求失败</p>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testGetTemplate() {
+            const id = document.getElementById('template-id').value;
+            const resultDiv = document.getElementById('result-template');
+            resultDiv.innerHTML = '<p>⏳ 测试中...</p>';
+            
+            try {
+                const response = await fetch(`/api/admin/banana-pro/templates/${id}`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <p>✅ API 响应成功</p>
+                            <p>模板名称: ${data.data?.name || data.template?.name}</p>
+                            <p>应用场景: ${JSON.stringify(data.data?.application_types || data.template?.application_types)}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <p>❌ API 返回错误 (${response.status})</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <p>❌ 请求失败</p>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testGetCategories() {
+            const resultDiv = document.getElementById('result-categories');
+            resultDiv.innerHTML = '<p>⏳ 测试中...</p>';
+            
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/categories');
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <p>✅ API 响应成功</p>
+                            <p>分类数量: ${data.data?.length || 0}</p>
+                            <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <p>❌ API 返回错误 (${response.status})</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <p>❌ 请求失败</p>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testGetTags() {
+            const resultDiv = document.getElementById('result-tags');
+            resultDiv.innerHTML = '<p>⏳ 测试中...</p>';
+            
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/tags');
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <p>✅ API 响应成功</p>
+                            <p>标签数量: ${data.data?.length || 0}</p>
+                            <pre>${JSON.stringify(data.data?.slice(0, 10), null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <p>❌ API 返回错误 (${response.status})</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <p>❌ 请求失败</p>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function testModal() {
+            document.getElementById('test-modal').style.display = 'block';
+            document.getElementById('test-overlay').style.display = 'block';
+            document.getElementById('result-modal').innerHTML = '<p class="success">✅ 如果看到弹窗，说明模态框功能正常</p>';
+        }
+
+        function closeTestModal() {
+            document.getElementById('test-modal').style.display = 'none';
+            document.getElementById('test-overlay').style.display = 'none';
+        }
+
+        function testDOMElements() {
+            const resultDiv = document.getElementById('result-dom');
+            
+            // 需要检查的元素ID列表（来自真实的template-management.html）
+            const requiredElements = [
+                'template-modal',
+                'modal-title',
+                'template-id',
+                'template-name',
+                'template-category',
+                'template-prompt',
+                'template-description',
+                'template-tags',
+                'template-status',
+                'template-featured'
+            ];
+
+            const requiredClasses = [
+                'template-application-checkbox'
+            ];
+
+            let html = '<div>';
+            let allFound = true;
+
+            html += '<h4>检查 ID 元素:</h4><ul>';
+            requiredElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    html += `<li>✅ #${id} - 存在</li>`;
+                } else {
+                    html += `<li>❌ #${id} - <strong>不存在</strong></li>`;
+                    allFound = false;
+                }
+            });
+            html += '</ul>';
+
+            html += '<h4>检查 Class 元素:</h4><ul>';
+            requiredClasses.forEach(className => {
+                const elements = document.querySelectorAll('.' + className);
+                if (elements.length > 0) {
+                    html += `<li>✅ .${className} - 找到 ${elements.length} 个</li>`;
+                } else {
+                    html += `<li>❌ .${className} - <strong>不存在</strong></li>`;
+                    allFound = false;
+                }
+            });
+            html += '</ul>';
+
+            html += '</div>';
+
+            if (allFound) {
+                resultDiv.innerHTML = `<div class="success">${html}</div>`;
+            } else {
+                resultDiv.innerHTML = `<div class="error"><p><strong>⚠️ 警告: 某些必需的 DOM 元素缺失！</strong></p>${html}</div>`;
+            }
+        }
+
+        // 页面加载时自动检查
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🔧 诊断工具已加载');
+            console.log('请依次点击按钮进行测试');
+        });
+    </script>
+</body>
+</html>

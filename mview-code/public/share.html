@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分享查看 - 3D 模型分享空间</title>
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" id="og-type">
+    <meta property="og:url" content="" id="og-url">
+    <meta property="og:title" content="分享查看 - 3D 模型分享空间" id="og-title">
+    <meta property="og:description" content="查看分享的3D模型文件" id="og-description">
+    <meta property="og:image" content="" id="og-image">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="3D 模型分享空间">
+    
+    <!-- 微信专用标签 -->
+    <meta itemprop="name" content="分享查看 - 3D 模型分享空间" id="itemprop-name">
+    <meta itemprop="description" content="查看分享的3D模型文件" id="itemprop-description">
+    <meta itemprop="image" content="" id="itemprop-image">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="" id="twitter-url">
+    <meta property="twitter:title" content="分享查看 - 3D 模型分享空间" id="twitter-title">
+    <meta property="twitter:description" content="查看分享的3D模型文件" id="twitter-description">
+    <meta property="twitter:image" content="" id="twitter-image">
+    <script src="/marmoset/marmoset.js"></script>
+    
+    <!-- Libraries for PLY viewer -->
+    <script src="https://cdn.jsdelivr.net/npm/gl-matrix@3.4.3/gl-matrix-min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lil-gui@0.18"></script>
+    
+    <!-- PLY viewer scripts -->
+    <script src="/src/utils.js"></script>
+    <script src="/src/gui.js"></script>
+    <script src="/src/gizmo.js"></script>
+    <script src="/src/camera.js"></script>
+    <script src="/src/loader.js"></script>
+    <script src="/src/main.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(to bottom right, #f0f2f5, #fafbfc);
+            min-height: 100vh;
+        }
+
+        .share-header {
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e8eaf6;
+        }
+
+        .share-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .share-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .share-user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            overflow: hidden;
+        }
+
+        .share-user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .share-details h1 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .share-details p {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .share-stats {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .share-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .viewer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .viewer-wrapper {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: visible;
+            position: relative;
+            min-height: 600px;
+        }
+
+        #viewer {
+            width: 100%;
+            height: 80vh;
+            min-height: 600px;
+            position: relative;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .error-container h2 {
+            font-size: 24px;
+            color: #dc3545;
+            margin-bottom: 12px;
+        }
+
+        .error-container p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .password-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .password-modal-content {
+            background: #fff;
+            padding: 32px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .password-modal-content .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .password-modal-content .close-modal:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .password-modal-content h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .password-modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .password-modal-content button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .password-modal-content button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .password-error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+        
+        .share-preview {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .share-preview-thumbnail {
+            width: 200px;
+            height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid #e8eaf6;
+        }
+        
+        .share-preview-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .share-preview-thumbnail-placeholder {
+            font-size: 64px;
+            color: #999;
+        }
+        
+        .share-preview-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .share-preview-info h2 {
+            font-size: 24px;
+            color: #333;
+            margin: 0 0 12px 0;
+            word-break: break-word;
+        }
+        
+        .share-preview-info p {
+            font-size: 14px;
+            color: #666;
+            margin: 8px 0;
+        }
+        
+        .share-preview-info .share-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .share-preview {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .share-preview-thumbnail {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        /* 评论和点赞区域 */
+        .share-interactions {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .share-actions {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+        
+        .like-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #fff;
+            border: 2px solid #e8eaf6;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .like-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .like-btn.liked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+        }
+        
+        .like-btn.liked:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        .like-icon {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .like-btn.liked .like-icon {
+            animation: likePulse 0.5s ease-out;
+        }
+        
+        @keyframes likePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        
+        .comments-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .comments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .comments-header h3 {
+            font-size: 20px;
+            color: #333;
+            margin: 0;
+        }
+        
+        .comments-count {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .comment-form {
+            margin-bottom: 24px;
+        }
+        
+        .comment-input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .comment-input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .comment-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .comment-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 12px;
+        }
+        
+        .comment-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .comment-submit-btn {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .comment-submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .comment-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .comments-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        
+        .comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .comment-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .comment-author {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        
+        .comment-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+        
+        .comment-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .comment-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .comment-loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .share-actions {
+                flex-wrap: wrap;
+            }
+            
+            .comment-input-group {
+                flex-direction: column;
+            }
+        }
+        
+        /* 推荐注册浮动按钮 */
+        .referral-float-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(20%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            max-width: 300px;
+            animation: floatUp 0.5s ease-out, pulseGlow 2s ease-in-out infinite;
+            white-space: nowrap;
+            overflow: visible;
+        }
+        
+        .referral-float-btn:hover {
+            transform: translateX(20%) translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 30px rgba(102, 126, 234, 0.6);
+            animation: floatUp 0.5s ease-out, pulseGlow 1s ease-in-out infinite, giftOpen 0.6s ease-in-out infinite;
+        }
+        
+        .referral-float-btn:active {
+            transform: translateX(20%) translateY(0) scale(0.98);
+        }
+        
+        .referral-float-btn-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+            display: inline-block;
+            animation: giftRotate 3s ease-in-out infinite;
+            transform-origin: center;
+        }
+        
+        .referral-float-btn:hover .referral-float-btn-icon {
+            animation: giftRotate 0.8s ease-in-out infinite, giftSparkle 0.5s ease-in-out infinite;
+        }
+        
+        .referral-float-btn-text {
+            flex: 1;
+            line-height: 1.4;
+            position: relative;
+        }
+        
+        /* 礼物打开特效 - 闪烁光点 */
+        .referral-float-btn::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            animation: sparkleRing 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .referral-float-btn:hover::before {
+            animation: sparkleRing 0.8s ease-in-out infinite;
+        }
+        
+        @keyframes floatUp {
+            from {
+                opacity: 0;
+                transform: translateX(20%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(20%) translateY(0);
+            }
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(102, 126, 234, 0.6), 0 0 20px rgba(118, 75, 162, 0.4);
+            }
+        }
+        
+        @keyframes giftRotate {
+            0%, 100% {
+                transform: rotate(0deg) scale(1);
+            }
+            25% {
+                transform: rotate(-5deg) scale(1.1);
+            }
+            50% {
+                transform: rotate(0deg) scale(1);
+            }
+            75% {
+                transform: rotate(5deg) scale(1.1);
+            }
+        }
+        
+        @keyframes giftSparkle {
+            0%, 100% {
+                filter: brightness(1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+            }
+            50% {
+                filter: brightness(1.3) drop-shadow(0 0 15px rgba(255, 215, 0, 0.8));
+            }
+        }
+        
+        @keyframes giftOpen {
+            0%, 100% {
+                transform: translateX(20%) translateY(-2px) scale(1.05);
+            }
+            50% {
+                transform: translateX(20%) translateY(-4px) scale(1.08);
+            }
+        }
+        
+        @keyframes sparkleRing {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .referral-float-btn {
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                right: auto;
+                max-width: calc(100% - 40px);
+                padding: 14px 20px;
+                font-size: 14px;
+                white-space: normal;
+            }
+            
+            .referral-float-btn:hover {
+                transform: translateX(-50%) translateY(-2px) scale(1.05);
+            }
+            
+            .referral-float-btn:active {
+                transform: translateX(-50%) translateY(0) scale(0.98);
+            }
+            
+            @keyframes floatUp {
+                from {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(0);
+                }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="share-header">
+        <div class="share-header-content">
+            <div class="share-info">
+                <div class="share-user-avatar" id="share-user-avatar">
+                    <span>👤</span>
+                </div>
+                <div class="share-details">
+                    <h1 id="share-asset-name">加载中...</h1>
+                    <p id="share-user-name">分享者：加载中...</p>
+                </div>
+            </div>
+            <div class="share-stats">
+                <span>👁️ <span id="share-view-count">0</span> 次查看</span>
+                <span>⬇️ <span id="share-download-count">0</span> 次下载</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="viewer-container">
+        <div class="viewer-wrapper">
+            <div id="viewer">
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>加载分享内容中...</div>
+                </div>
+            </div>
+            <!-- 推荐注册浮动按钮（放在查看器区域内） -->
+            <div id="referral-float-btn" class="referral-float-btn" style="display: none;" onclick="openReferralRegister()">
+                <span class="referral-float-btn-icon">🎁</span>
+                <span class="referral-float-btn-text">点击 一键创建自己的3D相册</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 评论和点赞区域 -->
+    <div class="share-interactions" id="share-interactions" style="display: none;">
+        <!-- 点赞按钮 -->
+        <div class="share-actions">
+            <button class="like-btn" id="like-btn" onclick="toggleLike()">
+                <span class="like-icon">❤️</span>
+                <span id="like-text">点赞</span>
+                <span id="like-count">0</span>
+            </button>
+        </div>
+        
+        <!-- 评论区域 -->
+        <div class="comments-section" id="comments-section">
+            <div class="comments-header">
+                <h3>💬 评论</h3>
+                <span class="comments-count" id="comments-count">0 条评论</span>
+            </div>
+            
+            <!-- 评论表单 -->
+            <div class="comment-form" id="comment-form">
+                <div class="comment-input-group">
+                    <input type="text" id="comment-nickname" placeholder="昵称（可选）" maxlength="20">
+                </div>
+                <textarea class="comment-textarea" id="comment-content" placeholder="写下你的评论..." maxlength="500"></textarea>
+                <button class="comment-submit-btn" onclick="submitComment()">发表评论</button>
+            </div>
+            
+            <!-- 评论列表 -->
+            <div class="comments-list" id="comments-list">
+                <div class="comment-loading">加载评论中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 密码输入模态框 -->
+    <div id="password-modal" class="password-modal" style="display: none;">
+        <div class="password-modal-content">
+            <button class="close-modal" onclick="closePasswordModal()">&times;</button>
+            <h2>🔒 此分享需要密码</h2>
+            <input type="password" id="password-input" placeholder="请输入访问密码" autocomplete="off">
+            <div class="password-error" id="password-error">密码错误</div>
+            <button onclick="submitPassword()">确认</button>
+        </div>
+    </div>
+
+    <script>
+        let shareToken = null;
+        let shareData = null;
+        let isPasswordVerified = false;
+
+        // 从URL提取token
+        function getShareTokenFromURL() {
+            const path = window.location.pathname;
+            const match = path.match(/\/share\/([^\/]+)/);
+            return match ? match[1] : null;
+        }
+
+        // 加载分享信息
+        async function loadShareInfo() {
+            shareToken = getShareTokenFromURL();
+            
+            if (!shareToken) {
+                showError('无效的分享链接');
+                return;
+            }
+
+            console.log('Loading share info for token:', shareToken);
+
+            try {
+                const response = await fetch(`/api/shares/${shareToken}`);
+                const data = await response.json();
+
+                console.log('Share API response:', { status: response.status, data });
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || '分享不存在或已过期');
+                }
+
+                shareData = data.share;
+
+                console.log('Share data loaded:', shareData);
+
+                // 更新页面标题和元标签
+                const assetName = shareData.asset.name;
+                const shareUserName = shareData.shareUser.nickname || '某位好友';
+                const shareUrl = window.location.href;
+                const thumbnailUrl = shareData.asset.thumbnailUrl || '';
+                
+                // 构建完整的缩略图URL（必须是绝对路径）
+                let fullThumbnailUrl = '';
+                if (thumbnailUrl) {
+                    if (thumbnailUrl.startsWith('http')) {
+                        fullThumbnailUrl = thumbnailUrl;
+                    } else if (thumbnailUrl.startsWith('/')) {
+                        fullThumbnailUrl = window.location.origin + thumbnailUrl;
+                    } else {
+                        fullThumbnailUrl = window.location.origin + '/' + thumbnailUrl;
+                    }
+                }
+                
+                // 更新页面标题
+                document.title = `${assetName} - 3D 模型分享`;
+                
+                // 更新 Open Graph 标签
+                document.getElementById('og-url').setAttribute('content', shareUrl);
+                document.getElementById('og-title').setAttribute('content', assetName);
+                document.getElementById('og-description').setAttribute('content', shareUserName);
+                if (fullThumbnailUrl) {
+                    document.getElementById('og-image').setAttribute('content', fullThumbnailUrl);
+                }
+                
+                // 更新微信专用标签（itemprop）
+                document.getElementById('itemprop-name').setAttribute('content', assetName);
+                document.getElementById('itemprop-description').setAttribute('content', shareUserName);
+                if (fullThumbnailUrl) {
+                    document.getElementById('itemprop-image').setAttribute('content', fullThumbnailUrl);
+                }
+                
+                // 更新 Twitter 标签
+                document.getElementById('twitter-url').setAttribute('content', shareUrl);
+                document.getElementById('twitter-title').setAttribute('content', assetName);
+                document.getElementById('twitter-description').setAttribute('content', shareUserName);
+                if (fullThumbnailUrl) {
+                    document.getElementById('twitter-image').setAttribute('content', fullThumbnailUrl);
+                }
+
+                // 更新页面信息
+                document.getElementById('share-asset-name').textContent = assetName;
+                document.getElementById('share-user-name').textContent = `分享者：${shareUserName}`;
+                document.getElementById('share-view-count').textContent = shareData.viewCount || 0;
+                document.getElementById('share-download-count').textContent = shareData.downloadCount || 0;
+
+                // 更新头像
+                const avatarEl = document.getElementById('share-user-avatar');
+                if (shareData.shareUser.avatarUrl) {
+                    avatarEl.innerHTML = `<img src="${shareData.shareUser.avatarUrl}" alt="头像" onerror="this.parentElement.innerHTML='👤'; this.onerror=null;">`;
+                }
+
+                // 检查是否需要密码
+                if (shareData.requiresPassword && !isPasswordVerified) {
+                    showPasswordModal();
+                    return;
+                }
+
+                // 显示推荐注册浮动按钮
+                // 如果分享用户有推荐码，使用推荐码；否则也显示按钮（跳转到首页）
+                const referralBtn = document.getElementById('referral-float-btn');
+                if (referralBtn) {
+                    if (shareData.shareUser && shareData.shareUser.referralCode) {
+                        // 有推荐码，保存到按钮的 data 属性
+                        referralBtn.dataset.referralCode = shareData.shareUser.referralCode;
+                        console.log('Setting referral code:', shareData.shareUser.referralCode);
+                    } else {
+                        // 没有推荐码，也显示按钮（跳转到首页）
+                        console.log('No referral code, showing button without code');
+                    }
+                    referralBtn.style.display = 'flex';
+                    console.log('Referral button displayed');
+                } else {
+                    console.error('Referral button element not found');
+                }
+
+                // 记录访问
+                await recordShareView();
+
+                // 加载模型
+                loadModel();
+
+            } catch (error) {
+                console.error('Load share error:', error);
+                showError(error.message || '加载分享失败');
+            }
+        }
+
+        // 显示密码输入模态框
+        function showPasswordModal() {
+            document.getElementById('password-modal').style.display = 'flex';
+            document.getElementById('password-input').focus();
+            document.getElementById('password-error').style.display = 'none';
+            
+            // 回车键提交
+            document.getElementById('password-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submitPassword();
+                }
+            });
+        }
+
+        // 关闭密码输入模态框
+        function closePasswordModal() {
+            document.getElementById('password-modal').style.display = 'none';
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-error').style.display = 'none';
+        }
+
+        // 提交密码
+        async function submitPassword() {
+            const password = document.getElementById('password-input').value;
+            const errorEl = document.getElementById('password-error');
+
+            if (!password) {
+                errorEl.textContent = '请输入密码';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/shares/${shareToken}/view`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    if (response.status === 403) {
+                        errorEl.textContent = data.error || '密码错误';
+                        errorEl.style.display = 'block';
+                        return;
+                    }
+                    throw new Error(data.error || '验证失败');
+                }
+
+                // 密码正确
+                isPasswordVerified = true;
+                document.getElementById('password-modal').style.display = 'none';
+                
+                // 显示推荐注册浮动按钮
+                const referralBtn = document.getElementById('referral-float-btn');
+                if (referralBtn) {
+                    if (shareData.shareUser && shareData.shareUser.referralCode) {
+                        referralBtn.dataset.referralCode = shareData.shareUser.referralCode;
+                        console.log('Setting referral code after password:', shareData.shareUser.referralCode);
+                    }
+                    referralBtn.style.display = 'flex';
+                    console.log('Referral button displayed after password verification');
+                }
+                
+                // 记录访问
+                await recordShareView();
+
+                // 加载模型
+                loadModel();
+                
+                // 如果允许评论，显示评论和点赞区域
+                if (shareData.allowComment) {
+                    document.getElementById('share-interactions').style.display = 'block';
+                    await loadLikes();
+                    await loadComments();
+                }
+
+            } catch (error) {
+                console.error('Verify password error:', error);
+                errorEl.textContent = error.message || '验证失败';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        // 记录分享访问
+        async function recordShareView() {
+            try {
+                await fetch(`/api/shares/${shareToken}/view`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: isPasswordVerified ? document.getElementById('password-input')?.value : null })
+                });
+
+                // 更新查看次数
+                if (shareData) {
+                    shareData.viewCount = (shareData.viewCount || 0) + 1;
+                    document.getElementById('share-view-count').textContent = shareData.viewCount;
+                }
+            } catch (error) {
+                console.error('Record view error:', error);
+            }
+        }
+
+        // 加载模型
+        function loadModel() {
+            const viewer = document.getElementById('viewer');
+            const loading = document.getElementById('loading');
+            
+            console.log('Loading model, shareData:', shareData);
+            
+            if (!shareData || !shareData.assetUrl) {
+                console.error('shareData or assetUrl is missing:', { shareData, assetUrl: shareData?.assetUrl });
+                showError('模型文件不可用：无法获取文件链接');
+                return;
+            }
+
+            const asset = shareData.asset;
+            const fileType = asset.type.toLowerCase();
+            const fileName = asset.name;
+            const assetUrl = shareData.assetUrl;
+
+            console.log('Loading file:', { fileName, fileType, assetUrl });
+
+            loading.style.display = 'none';
+
+            // 处理 .ply 文件
+            if (fileName.toLowerCase().endsWith('.ply')) {
+                console.log('Loading PLY file:', assetUrl);
+                loadPlyFile(assetUrl, fileName);
+                return;
+            }
+
+            // 处理 .obj 文件
+            if (fileName.toLowerCase().endsWith('.obj')) {
+                console.log('Loading OBJ file:', assetUrl);
+                loadObjFile(assetUrl, fileName);
+                return;
+            }
+
+            // 处理 .mview 文件
+            if (fileName.toLowerCase().endsWith('.mview')) {
+                console.log('Loading MVIEW file:', assetUrl);
+                loadMviewFile(assetUrl);
+                return;
+            }
+
+            // 处理图片
+            if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileType) || fileName.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
+                loadImageFile(assetUrl);
+                return;
+            }
+
+            // 处理视频
+            if (['mp4', 'webm', 'mov', 'm4v'].includes(fileType) || fileName.match(/\.(mp4|webm|mov|m4v)$/i)) {
+                loadVideoFile(assetUrl);
+                return;
+            }
+
+            // 处理音频
+            if (['mp3', 'wav', 'ogg', 'm4a', 'aac'].includes(fileType) || fileName.match(/\.(mp3|wav|ogg|m4a|aac)$/i)) {
+                loadAudioFile(assetUrl);
+                return;
+            }
+
+            showError('不支持的文件类型: ' + fileType);
+        }
+
+        // 加载 PLY 文件
+        function loadPlyFile(url, fileName) {
+            try {
+                console.log('Creating iframe for PLY:', { url, fileName, shareData });
+                const viewer = document.getElementById('viewer');
+                viewer.innerHTML = ''; // 清空容器
+                
+                const iframe = document.createElement('iframe');
+                const encodedUrl = encodeURIComponent(url);
+                const encodedName = encodeURIComponent(fileName);
+                const assetId = shareData?.asset?.id || '';
+                const bgColor = shareData?.asset?.bgColor || '';
+                const cameraView = shareData?.asset?.cameraView ? encodeURIComponent(JSON.stringify(shareData.asset.cameraView)) : '';
+                
+                // 构建 URL 参数，包含资产ID、背景色和摄像机角度
+                let iframeUrl = `/ply_viewer.html?file=${encodedUrl}&name=${encodedName}`;
+                if (assetId) {
+                    iframeUrl += `&assetId=${assetId}`;
+                }
+                if (bgColor) {
+                    iframeUrl += `&bgColor=${encodeURIComponent(bgColor)}`;
+                }
+                if (cameraView) {
+                    iframeUrl += `&cameraView=${cameraView}`;
+                }
+                
+                iframe.src = iframeUrl;
+                iframe.style.cssText = `
+                    width: 100%;
+                    height: 100%;
+                    border: none;
+                    background: black;
+                `;
+                iframe.onerror = function(error) {
+                    console.error('PLY iframe load error:', error);
+                    showError('PLY 文件加载失败，请检查文件链接是否有效');
+                };
+                iframe.onload = function() {
+                    console.log('PLY iframe loaded successfully');
+                };
+                viewer.appendChild(iframe);
+            } catch (error) {
+                console.error('Error loading PLY file:', error);
+                showError('加载 PLY 文件时出错: ' + error.message);
+            }
+        }
+
+        // 加载 MVIEW 文件
+        function loadMviewFile(url) {
+            try {
+                console.log('Loading MVIEW file:', url);
+                
+                // 检查 marmoset 是否已加载
+                if (typeof marmoset === 'undefined') {
+                    console.error('marmoset is not defined');
+                    showError('3D 查看器加载失败，请刷新页面重试');
+                    return;
+                }
+
+                const viewer = document.getElementById('viewer');
+                viewer.innerHTML = ''; // 清空容器
+
+                console.log('Embedding MVIEW with marmoset.embed');
+                const container = marmoset.embed(url, {
+                    width: '100%',
+                    height: '100%',
+                    autoStart: true,
+                    pagePreset: false
+                });
+
+                if (!container) {
+                    throw new Error('marmoset.embed 返回了空值');
+                }
+
+                console.log('marmoset容器创建结果:', container);
+                console.log('容器类型:', typeof container);
+                console.log('容器nodeType:', container ? container.nodeType : 'null');
+                console.log('容器构造函数:', container ? container.constructor ? container.constructor.name : 'null' : 'null');
+
+                // WebViewer对象需要特殊处理
+                if (container && container.constructor && container.constructor.name === 'WebViewer') {
+                    console.log('检测到WebViewer对象，尝试获取DOM元素');
+                    
+                    // 等待WebViewer初始化完成（增加等待时间，确保完全初始化）
+                    let retryCount = 0;
+                    const maxRetries = 10; // 最多重试10次，总共等待约1秒
+                    
+                    const tryAttachWebViewer = () => {
+                        try {
+                            // 尝试获取WebViewer的DOM元素
+                            const domElement = container.domRoot || container.domElement || container.element || container.canvas || container;
+                            console.log('WebViewer DOM元素:', domElement, 'retry:', retryCount);
+                            
+                            if (domElement && domElement.nodeType) {
+                                // 创建自适应容器
+                                const adaptiveContainer = document.createElement('div');
+                                adaptiveContainer.style.cssText = `
+                                    width: 100%;
+                                    height: 100%;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                `;
+                                
+                                // 设置DOM元素样式
+                                if (domElement.style) {
+                                    domElement.style.width = '100%';
+                                    domElement.style.height = '100%';
+                                }
+                                
+                                adaptiveContainer.appendChild(domElement);
+                                viewer.appendChild(adaptiveContainer);
+                                
+                                console.log('MVIEW embedded successfully');
+                                
+                                // 设置WebViewer自适应大小
+                                if (container.resize) {
+                                    const resizeHandler = () => {
+                                        const width = viewer.offsetWidth;
+                                        const height = viewer.offsetHeight;
+                                        if (width > 0 && height > 0) {
+                                            container.resize(width, height);
+                                        }
+                                    };
+                                    
+                                    resizeHandler();
+                                    window.addEventListener('resize', resizeHandler);
+                                    
+                                    // 存储resize handler以便后续清理
+                                    viewer._marmosetResizeHandler = resizeHandler;
+                                }
+                            } else if (retryCount < maxRetries) {
+                                // 如果DOM元素还没准备好，重试
+                                retryCount++;
+                                setTimeout(tryAttachWebViewer, 100);
+                            } else {
+                                throw new Error('WebViewer DOM元素初始化超时');
+                            }
+                        } catch (innerError) {
+                            // 检查是否是预期的错误（Marmoset内部错误可能不影响显示）
+                            if (retryCount < maxRetries && innerError.message.includes('DOM元素')) {
+                                retryCount++;
+                                setTimeout(tryAttachWebViewer, 100);
+                            } else {
+                                console.error('Error handling WebViewer:', innerError);
+                                // 只有在真正无法加载时才显示错误
+                                // 先检查DOM元素是否已经成功添加
+                                if (viewer.querySelector('div')) {
+                                    console.warn('WebViewer可能已加载，忽略错误:', innerError.message);
+                                } else {
+                                    showError('加载 MVIEW 文件时出错: ' + innerError.message);
+                                }
+                            }
+                        }
+                    };
+                    
+                    // 开始尝试附加WebViewer
+                    setTimeout(tryAttachWebViewer, 100);
+                } else if (container && container.nodeType) {
+                    // 如果返回的是DOM节点，直接添加
+                    viewer.appendChild(container);
+                    console.log('MVIEW embedded successfully');
+                } else {
+                    throw new Error('marmoset.embed 返回了无效的类型: ' + (container ? container.constructor.name : 'null'));
+                }
+            } catch (error) {
+                console.error('Error loading MVIEW file:', error);
+                showError('加载 MVIEW 文件时出错: ' + error.message);
+            }
+        }
+
+        // 加载图片
+        function loadImageFile(url) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.style.cssText = `
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                display: block;
+                margin: 0 auto;
+            `;
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = `
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                height: 100%;
+                padding: 20px;
+            `;
+            wrapper.appendChild(img);
+            document.getElementById('viewer').appendChild(wrapper);
+        }
+
+        // 加载视频
+        function loadVideoFile(url) {
+            const video = document.createElement('video');
+            video.src = url;
+            video.controls = true;
+            video.playsInline = true;
+            video.style.cssText = `
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 12px;
+            `;
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = `
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                height: 100%;
+                padding: 20px;
+            `;
+            wrapper.appendChild(video);
+            document.getElementById('viewer').appendChild(wrapper);
+        }
+
+        // 加载音频
+        function loadAudioFile(url) {
+            const audio = document.createElement('audio');
+            audio.src = url;
+            audio.controls = true;
+            audio.style.cssText = `
+                width: 100%;
+                max-width: 600px;
+            `;
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = `
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                height: 100%;
+                padding: 20px;
+            `;
+            wrapper.appendChild(audio);
+            document.getElementById('viewer').appendChild(wrapper);
+        }
+
+        // 显示错误
+        function showError(message) {
+            const viewer = document.getElementById('viewer');
+            viewer.innerHTML = `
+                <div class="error-container">
+                    <h2>❌ 加载失败</h2>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        // 打开推荐注册页面
+        function openReferralRegister() {
+            const referralBtn = document.getElementById('referral-float-btn');
+            const referralCode = referralBtn?.dataset.referralCode;
+            
+            if (referralCode) {
+                // 跳转到首页，带上推荐码参数，自动打开登录模态框
+                const registerUrl = `/?ref=${referralCode}`;
+                window.location.href = registerUrl;
+            } else {
+                // 如果没有推荐码，跳转到首页
+                window.location.href = '/';
+            }
+        }
+        
+        // 全局错误处理：捕获Marmoset Viewer内部错误，但不阻止显示
+        window.addEventListener('error', (event) => {
+            // 捕获Marmoset Viewer内部的XMLHttpRequest错误
+            if (event.message && event.message.includes('responseText') && event.message.includes('arraybuffer')) {
+                console.warn('Marmoset Viewer内部错误（已忽略，不影响显示）:', event.message);
+                event.preventDefault(); // 阻止错误显示
+                return false;
+            }
+            
+            // 捕获Marmoset Viewer内部的其他错误
+            if (event.filename && event.filename.includes('inspector.js')) {
+                console.warn('Marmoset Viewer内部错误（已忽略）:', event.message);
+                event.preventDefault();
+                return false;
+            }
+        }, true); // 使用捕获阶段，确保能捕获所有错误
+        
+        // 捕获未处理的Promise rejection
+        window.addEventListener('unhandledrejection', (event) => {
+            if (event.reason && event.reason.message && event.reason.message.includes('responseText')) {
+                console.warn('Marmoset Viewer内部Promise错误（已忽略）:', event.reason.message);
+                event.preventDefault();
+            }
+        });
+        
+        // ==================== 评论和点赞功能 ====================
+        
+        let likeData = {
+            liked: false,
+            likeCount: 0
+        };
+        
+        // 加载点赞信息
+        async function loadLikes() {
+            try {
+                const response = await fetch(`/api/shares/${shareToken}/likes`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    likeData = {
+                        liked: data.userLiked || false,
+                        likeCount: data.likeCount || 0
+                    };
+                    updateLikeUI();
+                }
+            } catch (error) {
+                console.error('Load likes error:', error);
+            }
+        }
+        
+        // 更新点赞UI
+        function updateLikeUI() {
+            const likeBtn = document.getElementById('like-btn');
+            const likeText = document.getElementById('like-text');
+            const likeCount = document.getElementById('like-count');
+            
+            if (likeBtn) {
+                if (likeData.liked) {
+                    likeBtn.classList.add('liked');
+                    likeText.textContent = '已点赞';
+                } else {
+                    likeBtn.classList.remove('liked');
+                    likeText.textContent = '点赞';
+                }
+            }
+            
+            if (likeCount) {
+                likeCount.textContent = likeData.likeCount;
+            }
+        }
+        
+        // 切换点赞状态
+        async function toggleLike() {
+            try {
+                // 检查是否登录
+                const token = localStorage.getItem('auth_token') || localStorage.getItem('token');
+                if (!token) {
+                    alert('请先登录后再点赞');
+                    return;
+                }
+                
+                const response = await fetch(`/api/shares/${shareToken}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    likeData.liked = data.liked;
+                    likeData.likeCount = data.likeCount;
+                    updateLikeUI();
+                } else {
+                    alert(data.error || '操作失败');
+                }
+            } catch (error) {
+                console.error('Toggle like error:', error);
+                alert('操作失败，请重试');
+            }
+        }
+        
+        // 加载评论列表
+        async function loadComments() {
+            const commentsList = document.getElementById('comments-list');
+            if (!commentsList) return;
+            
+            try {
+                commentsList.innerHTML = '<div class="comment-loading">加载评论中...</div>';
+                
+                const response = await fetch(`/api/shares/${shareToken}/comments`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const comments = data.comments || [];
+                    updateCommentsCount(comments.length);
+                    renderComments(comments);
+                } else {
+                    commentsList.innerHTML = '<div class="comment-empty">加载评论失败</div>';
+                }
+            } catch (error) {
+                console.error('Load comments error:', error);
+                commentsList.innerHTML = '<div class="comment-empty">加载评论失败</div>';
+            }
+        }
+        
+        // 更新评论数量
+        function updateCommentsCount(count) {
+            const countEl = document.getElementById('comments-count');
+            if (countEl) {
+                countEl.textContent = `${count} 条评论`;
+            }
+        }
+        
+        // 渲染评论列表
+        function renderComments(comments) {
+            const commentsList = document.getElementById('comments-list');
+            if (!commentsList) return;
+            
+            if (comments.length === 0) {
+                commentsList.innerHTML = '<div class="comment-empty">暂无评论，快来发表第一条评论吧！</div>';
+                return;
+            }
+            
+            commentsList.innerHTML = comments.map(comment => {
+                const avatar = comment.avatarUrl 
+                    ? `<img src="${comment.avatarUrl}" alt="头像" onerror="this.parentElement.innerHTML='👤'; this.onerror=null;">`
+                    : '👤';
+                const nickname = comment.nickname || '匿名用户';
+                const time = new Date(comment.createdAt).toLocaleString('zh-CN');
+                
+                return `
+                    <div class="comment-item">
+                        <div class="comment-avatar">${avatar}</div>
+                        <div class="comment-content">
+                            <div class="comment-author">${escapeHtml(nickname)}</div>
+                            <div class="comment-text">${escapeHtml(comment.content)}</div>
+                            <div class="comment-time">${time}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 提交评论
+        async function submitComment() {
+            const nicknameInput = document.getElementById('comment-nickname');
+            const contentTextarea = document.getElementById('comment-content');
+            const submitBtn = document.querySelector('.comment-submit-btn');
+            
+            if (!contentTextarea) return;
+            
+            const content = contentTextarea.value.trim();
+            if (!content) {
+                alert('请输入评论内容');
+                return;
+            }
+            
+            if (content.length > 500) {
+                alert('评论内容不能超过500字');
+                return;
+            }
+            
+            const nickname = nicknameInput ? nicknameInput.value.trim() : '';
+            
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '发表中...';
+                
+                const response = await fetch(`/api/shares/${shareToken}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('auth_token') || localStorage.getItem('token') || ''}`
+                    },
+                    body: JSON.stringify({
+                        nickname: nickname || undefined,
+                        content: content
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 清空输入框
+                    contentTextarea.value = '';
+                    if (nicknameInput) nicknameInput.value = '';
+                    
+                    // 重新加载评论列表
+                    await loadComments();
+                } else {
+                    alert(data.error || '发表评论失败');
+                }
+            } catch (error) {
+                console.error('Submit comment error:', error);
+                alert('发表评论失败，请重试');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '发表评论';
+            }
+        }
+        
+        // HTML转义函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // 页面加载时初始化
+        window.addEventListener('load', () => {
+            loadShareInfo();
+        });
+    </script>
+</body>
+</html>
+

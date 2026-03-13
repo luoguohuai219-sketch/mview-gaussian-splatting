@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模板选择功能测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .test-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .status {
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .test-button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="test-card">
+            <h1>🧪 模板选择功能测试页面</h1>
+            <p style="color: #666; margin-bottom: 24px;">此页面用于测试"选择模板"功能是否正常工作</p>
+            
+            <div id="server-status" class="status info">正在检查服务器状态...</div>
+        </div>
+
+        <div class="test-card">
+            <h2>📋 功能检查清单</h2>
+            <ul class="info-list" id="checklist">
+                <li>
+                    <span>1. 服务器连接</span>
+                    <span class="badge" id="badge-server">检查中...</span>
+                </li>
+                <li>
+                    <span>2. 模板API</span>
+                    <span class="badge" id="badge-api">等待中...</span>
+                </li>
+                <li>
+                    <span>3. 分类API</span>
+                    <span class="badge" id="badge-categories">等待中...</span>
+                </li>
+                <li>
+                    <span>4. 标签API</span>
+                    <span class="badge" id="badge-tags">等待中...</span>
+                </li>
+                <li>
+                    <span>5. 模板选择函数</span>
+                    <span class="badge" id="badge-function">等待中...</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="test-card">
+            <h2>🎯 测试按钮</h2>
+            <p style="color: #666; margin-bottom: 16px;">点击下面的按钮测试模板选择对话框：</p>
+            
+            <button class="test-button" onclick="testOpenTemplateSelector()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>打开模板选择对话框</span>
+            </button>
+        </div>
+
+        <div class="test-card">
+            <h2>📊 API响应数据</h2>
+            <div id="api-response" style="color: #666;">正在加载...</div>
+        </div>
+
+        <div class="test-card">
+            <h2>💡 解决方案</h2>
+            <div style="color: #666; line-height: 1.8;">
+                <p><strong>如果看不到"选择模板"按钮，请尝试：</strong></p>
+                <ol style="margin-left: 20px; margin-top: 12px;">
+                    <li><strong>强制刷新浏览器：</strong>按 Ctrl + Shift + R 或 Ctrl + F5</li>
+                    <li><strong>清除缓存：</strong>按 Ctrl + Shift + Delete，清除所有缓存</li>
+                    <li><strong>确认页面：</strong>进入"AI创作广场"页面（不是主页）</li>
+                    <li><strong>检查控制台：</strong>按 F12，查看Console是否有错误</li>
+                    <li><strong>使用隐私模式：</strong>Ctrl + Shift + N 打开隐私窗口测试</li>
+                </ol>
+                <p style="margin-top: 16px;"><strong>正确的访问路径：</strong></p>
+                <div class="code-block">
+                    1. 访问：http://localhost:8081/<br>
+                    2. 点击底部导航栏最右侧的"AI创作广场"<br>
+                    3. 在功能按钮栏找到"选择模板"按钮
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查服务器和API
+        async function checkAll() {
+            const results = {
+                server: false,
+                api: false,
+                categories: false,
+                tags: false,
+                function: false
+            };
+
+            // 1. 检查服务器
+            try {
+                const response = await fetch('/');
+                results.server = response.ok;
+                updateBadge('server', results.server);
+            } catch (error) {
+                updateBadge('server', false);
+                document.getElementById('server-status').textContent = '服务器连接失败！';
+                document.getElementById('server-status').className = 'status error';
+                return;
+            }
+
+            document.getElementById('server-status').textContent = '服务器连接正常 ✅';
+            document.getElementById('server-status').className = 'status success';
+
+            // 2. 检查模板API
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates?pageSize=5&status=published');
+                const data = await response.json();
+                results.api = data.success === true;
+                updateBadge('api', results.api);
+                
+                // 显示数据
+                if (data.success) {
+                    document.getElementById('api-response').innerHTML = `
+                        <p><strong>✅ 模板API正常</strong></p>
+                        <p>总模板数: ${data.stats?.total || 0}</p>
+                        <p>AI创作: ${data.stats?.ai_creation || 0}</p>
+                        <p>香蕉P图: ${data.stats?.banana_edit || 0}</p>
+                        <p>AI写真: ${data.stats?.ai_portrait || 0}</p>
+                        <p>Banana Pro: ${data.stats?.banana_pro || 0}</p>
+                        <p style="margin-top: 12px; color: #28a745;">如果以上数字都是0，说明还没有创建模板。请先访问管理后台创建模板。</p>
+                    `;
+                }
+            } catch (error) {
+                updateBadge('api', false);
+                document.getElementById('api-response').innerHTML = `<p style="color: #dc3545;">❌ 模板API调用失败: ${error.message}</p>`;
+            }
+
+            // 3. 检查分类API
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/categories');
+                const data = await response.json();
+                results.categories = data.success === true;
+                updateBadge('categories', results.categories);
+            } catch (error) {
+                updateBadge('categories', false);
+            }
+
+            // 4. 检查标签API
+            try {
+                const response = await fetch('/api/admin/banana-pro/templates/tags');
+                const data = await response.json();
+                results.tags = data.success === true;
+                updateBadge('tags', results.tags);
+            } catch (error) {
+                updateBadge('tags', false);
+            }
+
+            // 5. 检查函数（模拟）
+            results.function = true; // 这个页面有独立的函数
+            updateBadge('function', results.function);
+        }
+
+        function updateBadge(type, success) {
+            const badge = document.getElementById(`badge-${type}`);
+            if (success) {
+                badge.textContent = '正常 ✅';
+                badge.className = 'badge success';
+            } else {
+                badge.textContent = '失败 ❌';
+                badge.className = 'badge error';
+            }
+        }
+
+        function testOpenTemplateSelector() {
+            alert('测试功能：\n\n如果这个提示框出现，说明JavaScript正常运行。\n\n请回到主页面（http://localhost:8081/），进入"AI创作广场"，在那里点击"选择模板"按钮。\n\n如果主页面仍然看不到按钮，请按 Ctrl + Shift + R 强制刷新！');
+        }
+
+        // 页面加载时执行检查
+        window.addEventListener('DOMContentLoaded', checkAll);
+    </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块功能测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .test-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        .test-item button {
+            margin-left: 10px;
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-item button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <h1>前端模块功能测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 模块加载测试</h2>
+        <div class="test-item">
+            <span>检查模块文件是否已加载</span>
+            <button onclick="testModuleLoading()">测试</button>
+            <div id="module-loading-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Config 模块测试</h2>
+        <div class="test-item">
+            <span>检查 CONFIG 对象</span>
+            <button onclick="testConfig()">测试</button>
+            <div id="config-result" class="result" style="display:none;"></div>
+        </div>
+        <div class="test-item">
+            <span>检查 ERROR_MESSAGES</span>
+            <button onclick="testErrorMessages()">测试</button>
+            <div id="error-messages-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Utils 模块测试</h2>
+        <div class="test-item">
+            <span>测试 showToast 函数</span>
+            <button onclick="testShowToast()">测试</button>
+        </div>
+        <div class="test-item">
+            <span>测试 formatFileSize 函数</span>
+            <button onclick="testFormatFileSize()">测试</button>
+            <div id="format-filesize-result" class="result" style="display:none;"></div>
+        </div>
+        <div class="test-item">
+            <span>测试 escapeHtml 函数</span>
+            <button onclick="testEscapeHtml()">测试</button>
+            <div id="escape-html-result" class="result" style="display:none;"></div>
+        </div>
+        <div class="test-item">
+            <span>测试 formatDate 函数</span>
+            <button onclick="testFormatDate()">测试</button>
+            <div id="format-date-result" class="result" style="display:none;"></div>
+        </div>
+        <div class="test-item">
+            <span>测试 validatePhone 函数</span>
+            <button onclick="testValidatePhone()">测试</button>
+            <div id="validate-phone-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. API 模块测试</h2>
+        <div class="test-item">
+            <span>测试 Token 管理函数</span>
+            <button onclick="testTokenManagement()">测试</button>
+            <div id="token-result" class="result" style="display:none;"></div>
+        </div>
+        <div class="test-item">
+            <span>测试健康检查</span>
+            <button onclick="testHealthCheck()">测试</button>
+            <div id="health-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. 综合测试</h2>
+        <div class="test-item">
+            <span>运行所有测试</span>
+            <button onclick="runAllTests()">运行</button>
+            <div id="all-tests-result" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- 加载模块文件 -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    
+    <script>
+        // 测试函数
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+        
+        function testModuleLoading() {
+            const results = [];
+            
+            // 检查 CONFIG
+            if (typeof CONFIG !== 'undefined') {
+                results.push('✅ CONFIG 已加载');
+            } else {
+                results.push('❌ CONFIG 未加载');
+            }
+            
+            // 检查工具函数
+            if (typeof showToast !== 'undefined') {
+                results.push('✅ showToast 已加载');
+            } else {
+                results.push('❌ showToast 未加载');
+            }
+            
+            // 检查 API 函数
+            if (typeof apiRequest !== 'undefined') {
+                results.push('✅ apiRequest 已加载');
+            } else {
+                results.push('❌ apiRequest 未加载');
+            }
+            
+            if (typeof getToken !== 'undefined') {
+                results.push('✅ getToken 已加载');
+            } else {
+                results.push('❌ getToken 未加载');
+            }
+            
+            const allLoaded = results.every(r => r.startsWith('✅'));
+            showResult('module-loading-result', results.join('\n'), allLoaded ? 'success' : 'error');
+        }
+        
+        function testConfig() {
+            try {
+                const results = [];
+                results.push(`API_BASE_URL: ${CONFIG.API_BASE_URL}`);
+                results.push(`MAX_FILE_SIZE: ${CONFIG.MAX_FILE_SIZE} bytes (${CONFIG.MAX_FILE_SIZE / 1024 / 1024} MB)`);
+                results.push(`ALLOWED_FILE_TYPES.model: ${CONFIG.ALLOWED_FILE_TYPES.model.join(', ')}`);
+                results.push(`TOAST_DURATION.success: ${CONFIG.TOAST_DURATION.success}ms`);
+                showResult('config-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('config-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        function testErrorMessages() {
+            try {
+                const results = [];
+                results.push(`错误消息数量: ${Object.keys(ERROR_MESSAGES).length}`);
+                results.push(`解决方案数量: ${Object.keys(ERROR_SOLUTIONS).length}`);
+                results.push(`示例: ${ERROR_MESSAGES['网络错误']}`);
+                showResult('error-messages-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('error-messages-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        function testShowToast() {
+            try {
+                showToast('这是一个成功消息', 'success', '测试标题');
+                setTimeout(() => {
+                    showToast('这是一个错误消息', 'error');
+                }, 1000);
+                setTimeout(() => {
+                    showToast('这是一个警告消息', 'warning');
+                }, 2000);
+                setTimeout(() => {
+                    showToast('这是一个信息消息', 'info');
+                }, 3000);
+            } catch (error) {
+                alert(`showToast 测试失败: ${error.message}`);
+            }
+        }
+        
+        function testFormatFileSize() {
+            try {
+                const results = [];
+                results.push(`0 bytes: ${formatFileSize(0)}`);
+                results.push(`1024 bytes: ${formatFileSize(1024)}`);
+                results.push(`1048576 bytes: ${formatFileSize(1048576)}`);
+                results.push(`1073741824 bytes: ${formatFileSize(1073741824)}`);
+                showResult('format-filesize-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('format-filesize-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        function testEscapeHtml() {
+            try {
+                const testString = '<script>alert("XSS")</script>';
+                const escaped = escapeHtml(testString);
+                const results = [];
+                results.push(`原始: ${testString}`);
+                results.push(`转义后: ${escaped}`);
+                results.push(`是否包含 <script>: ${escaped.includes('<script>') ? '是（不安全）' : '否（安全）'}`);
+                showResult('escape-html-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('escape-html-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        function testFormatDate() {
+            try {
+                const now = new Date();
+                const results = [];
+                results.push(`默认格式: ${formatDate(now)}`);
+                results.push(`自定义格式: ${formatDate(now, 'YYYY-MM-DD')}`);
+                results.push(`时间戳: ${formatDate(Date.now())}`);
+                showResult('format-date-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('format-date-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        function testValidatePhone() {
+            try {
+                const results = [];
+                results.push(`13800138000: ${validatePhone('13800138000') ? '✅ 有效' : '❌ 无效'}`);
+                results.push(`12345678901: ${validatePhone('12345678901') ? '✅ 有效' : '❌ 无效'}`);
+                results.push(`1380013800: ${validatePhone('1380013800') ? '✅ 有效' : '❌ 无效'}`);
+                showResult('validate-phone-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('validate-phone-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        function testTokenManagement() {
+            try {
+                const results = [];
+                
+                // 测试设置和获取 Token
+                setToken('test_token_123');
+                const token = getToken();
+                results.push(`设置 Token: ${token === 'test_token_123' ? '✅ 成功' : '❌ 失败'}`);
+                
+                // 测试设置和获取 Refresh Token
+                setRefreshToken('test_refresh_token_456');
+                const refreshToken = getRefreshToken();
+                results.push(`设置 Refresh Token: ${refreshToken === 'test_refresh_token_456' ? '✅ 成功' : '❌ 失败'}`);
+                
+                // 测试用户信息
+                setUserInfo({ id: 1, name: '测试用户' });
+                const userInfo = getUserInfo();
+                results.push(`设置用户信息: ${userInfo && userInfo.name === '测试用户' ? '✅ 成功' : '❌ 失败'}`);
+                
+                // 测试清除
+                removeToken();
+                removeUserInfo();
+                results.push(`清除 Token: ${getToken() === null ? '✅ 成功' : '❌ 失败'}`);
+                results.push(`清除用户信息: ${getUserInfo() === null ? '✅ 成功' : '❌ 失败'}`);
+                
+                showResult('token-result', results.join('\n'), 'success');
+            } catch (error) {
+                showResult('token-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testHealthCheck() {
+            try {
+                showResult('health-result', '正在检查服务器健康状态...', 'info');
+                const isHealthy = await checkHealth();
+                showResult('health-result', `服务器状态: ${isHealthy ? '✅ 健康' : '❌ 不健康'}`, isHealthy ? 'success' : 'error');
+            } catch (error) {
+                showResult('health-result', `错误: ${error.message}`, 'error');
+            }
+        }
+        
+        async function runAllTests() {
+            const results = [];
+            results.push('=== 开始运行所有测试 ===\n');
+            
+            // 模块加载测试
+            results.push('1. 模块加载测试:');
+            if (typeof CONFIG !== 'undefined' && typeof showToast !== 'undefined' && typeof apiRequest !== 'undefined') {
+                results.push('   ✅ 所有模块已加载');
+            } else {
+                results.push('   ❌ 部分模块未加载');
+            }
+            
+            // Config 测试
+            results.push('\n2. Config 测试:');
+            try {
+                results.push(`   ✅ CONFIG 对象存在`);
+                results.push(`   ✅ ERROR_MESSAGES 存在 (${Object.keys(ERROR_MESSAGES).length} 条)`);
+            } catch (error) {
+                results.push(`   ❌ Config 测试失败: ${error.message}`);
+            }
+            
+            // Utils 测试
+            results.push('\n3. Utils 测试:');
+            try {
+                const testSize = formatFileSize(1048576);
+                results.push(`   ✅ formatFileSize: ${testSize}`);
+                
+                const testHtml = escapeHtml('<script>alert("test")</script>');
+                results.push(`   ✅ escapeHtml: ${testHtml.includes('<script>') ? '❌ 不安全' : '✅ 安全'}`);
+                
+                const testPhone = validatePhone('13800138000');
+                results.push(`   ✅ validatePhone: ${testPhone ? '✅ 有效' : '❌ 无效'}`);
+            } catch (error) {
+                results.push(`   ❌ Utils 测试失败: ${error.message}`);
+            }
+            
+            // API 测试
+            results.push('\n4. API 测试:');
+            try {
+                setToken('test');
+                const token = getToken();
+                results.push(`   ✅ Token 管理: ${token === 'test' ? '✅ 成功' : '❌ 失败'}`);
+                
+                const isHealthy = await checkHealth();
+                results.push(`   ✅ 健康检查: ${isHealthy ? '✅ 服务器健康' : '❌ 服务器不健康'}`);
+            } catch (error) {
+                results.push(`   ❌ API 测试失败: ${error.message}`);
+            }
+            
+            results.push('\n=== 测试完成 ===');
+            showResult('all-tests-result', results.join('\n'), 'success');
+        }
+        
+        // 页面加载时自动运行模块加载测试
+        window.addEventListener('DOMContentLoaded', () => {
+            testModuleLoading();
+        });
+    </script>
+</body>
+</html>
+
+

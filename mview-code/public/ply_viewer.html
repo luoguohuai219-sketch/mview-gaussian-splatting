@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLY 高斯点云查看器</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/gl-matrix@3.4.3/gl-matrix-min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lil-gui@0.18"></script>
+    
+    <!-- Scripts -->
+    <script src="/src/utils.js"></script>
+    <script src="/src/gui.js"></script>
+    <script src="/src/gizmo.js"></script>
+    <script src="/src/camera.js"></script>
+    <script src="/src/loader.js"></script>
+    <script src="/src/main.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: black;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        canvas {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+
+        #input {
+            display: none;
+        }
+
+        #loading-container {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+            justify-content: center;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0 80px;
+            box-sizing: border-box;
+            color: white;
+            transition: all 0.25s ease-in-out;
+            pointer-events: none;
+        }
+
+        #loading-text {
+            margin: 0 auto;
+        }
+
+        #loading-bar {
+            width: 0%;
+            height: 15px;
+            background-color: white;
+            margin: 40px 0;
+        }
+
+        #controls { 
+            width: 15%; 
+            margin: 0 auto; 
+        }
+
+        .ctrl-key {
+            color: orange;
+        }
+
+        /* 调整 lil-gui 设置面板位置和字号 */
+        .lil-gui {
+            top: 80px !important;
+            right: 24px !important;
+            font-size: 15px !important;
+        }
+
+        .lil-gui .title {
+            font-size: 18px !important;
+        }
+
+        .lil-gui .controller,
+        .lil-gui .controller label,
+        .lil-gui .controller input,
+        .lil-gui .controller select,
+        .lil-gui .controller .slider,
+        .lil-gui .controller .slider-fg,
+        .lil-gui .controller .slider-bg {
+            font-size: 15px !important;
+        }
+
+        .lil-gui .controller {
+            min-height: 32px !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom file input handler -->
+    <input id="input" type="file" accept=".ply" />
+
+    <!-- Canvas -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Loading bar -->
+    <div id="loading-container">
+        <p id="loading-text">
+            Initializing WebGL renderer...
+        </p>
+        <div id="loading-bar"></div>
+        <img id="controls" src="/controls.jpg" style="display: none;">
+    </div>
+
+    <script>
+        // Custom loadScene function to support loading from URL
+        async function loadSceneFromURL(url, fileName = null) {
+            gl.clearColor(0, 0, 0, 0)
+            gl.clear(gl.COLOR_BUFFER_BIT)
+            if (cam) cam.disableMovement = true
+            document.querySelector('#loading-container').style.opacity = 1
+
+            console.log('Loading PLY from URL:', url);
+            
+            // 从 URL 中提取文件名（如果 fileName 未提供）
+            if (!fileName) {
+                try {
+                    // 尝试从 URL 中提取文件名
+                    const urlObj = new URL(url, window.location.origin);
+                    const pathname = urlObj.pathname;
+                    
+                    // 从路径中提取文件名
+                    const pathParts = pathname.split('/');
+                    fileName = pathParts[pathParts.length - 1];
+                    
+                    // 如果文件名为空或者是路径的一部分，尝试使用 URL 的查询参数或路径
+                    if (!fileName || fileName === '') {
+                        // 如果是 presigned URL，文件名可能在查询参数中
+                        const filenameParam = urlObj.searchParams.get('filename') || urlObj.searchParams.get('response-content-disposition');
+                        if (filenameParam) {
+                            // 从 Content-Disposition 中提取文件名
+                            const match = filenameParam.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                            fileName = match ? match[1].replace(/['"]/g, '') : null;
+                        }
+                        
+                        // 如果还是没有，使用路径的最后一部分（去掉查询参数）
+                        if (!fileName) {
+                            fileName = pathname.split('/').pop() || 'unknown_file.ply';
+                        }
+                    }
+                    
+                    // 确保文件名有 .ply 扩展名
+                    if (!fileName.endsWith('.ply') && !fileName.endsWith('.mview')) {
+                        // 从完整 URL 路径推断
+                        if (pathname.includes('.ply')) {
+                            fileName = pathname.substring(pathname.lastIndexOf('/') + 1).split('?')[0];
+                        } else {
+                            fileName = fileName || 'unknown_file.ply';
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Failed to extract filename from URL:', e);
+                    // 使用 URL 作为 fallback（不推荐，但确保功能可用）
+                    fileName = url.split('/').pop().split('?')[0] || 'unknown_file.ply';
+                }
+            }
+            
+            // 设置当前文件路径（使用文件名作为标识，而不是完整 URL）
+            // 这样可以确保相同的文件始终使用相同的存储键
+            currentFilePath = fileName;
+            // 设置当前资产ID（从全局变量获取，从 URL 参数设置）
+            if (window.currentAssetId) {
+                // 从云端加载设置
+                loadViewSettingsFromCloud(window.currentAssetId, currentFilePath);
+            }
+            
+            console.log('Using file identifier for background color:', currentFilePath);
+            
+            // 立即设置默认背景色（黑色），避免显示蓝色或浅灰色
+            if (!settings.bgColor) {
+                settings.bgColor = '#000000';
+                document.body.style.backgroundColor = '#000000';
+            }
+            
+            // 从 URL 参数获取背景色（优先级最高，分享链接传递）
+            const urlBgColor = new URLSearchParams(window.location.search).get('bgColor');
+            if (urlBgColor) {
+                settings.bgColor = urlBgColor;
+                document.body.style.backgroundColor = urlBgColor;
+                console.log('Applied background color from URL parameter:', urlBgColor);
+                // 更新 GUI 中的背景色控制器
+                setTimeout(() => {
+                    if (bgColorController) {
+                        bgColorController.updateDisplay();
+                    }
+                }, 200);
+            } else {
+                // 立即从 localStorage 加载保存的背景色（作为降级方案，如果云端没有数据）
+                // 注意：优先使用云端数据，在 loadViewSettingsFromCloud 中处理
+                const savedBgColor = loadBackgroundColor(currentFilePath);
+                if (savedBgColor) {
+                    settings.bgColor = savedBgColor;
+                    document.body.style.backgroundColor = savedBgColor;
+                    console.log('Applied background color from localStorage:', savedBgColor);
+                    // 更新 GUI 中的背景色控制器
+                    setTimeout(() => {
+                        if (bgColorController) {
+                            bgColorController.updateDisplay();
+                        }
+                    }, 200);
+                }
+            }
+            
+            // Fetch the PLY file
+            const response = await fetch(url)
+            const contentLength = parseInt(response.headers.get('content-length')) || 0
+            const reader = response.body.getReader()
+
+            // Download .ply file and monitor the progress
+            const content = await downloadPly(reader, contentLength)
+
+            // Load and pre-process gaussian data from .ply file
+            const data = await loadPly(content.buffer)
+
+            // Send gaussian data to the worker
+            worker.postMessage({ gaussians: {
+                ...data, count: gaussianCount
+            } })
+
+            // Setup camera (默认使用 orbit 模式)
+            if (cam == null) {
+                cam = new Camera({ defaultCameraMode: 'orbit' })
+                // 确保 freeFly 为 false
+                settings.freeFly = false
+                cam.freeFly = false
+            } else {
+                cam.setParameters({ defaultCameraMode: 'orbit' })
+                settings.freeFly = false
+                cam.freeFly = false
+            }
+            cam.update()
+
+            // Update GUI
+            settings.maxGaussians = gaussianCount
+            maxGaussianController.max(gaussianCount)
+            maxGaussianController.updateDisplay()
+            
+            // 确保 freeFly 为 false，并更新 GUI 显示
+            settings.freeFly = false
+            if (cam) {
+                cam.freeFly = false
+            }
+            
+            // 通过延迟更新 GUI 控制器（等 GUI 初始化完成）
+            setTimeout(() => {
+                // 查找所有 lil-gui 的控制器并更新 freeFly
+                const guiRoot = document.querySelector('.lil-gui');
+                if (guiRoot) {
+                    const freeFlyCheckbox = guiRoot.querySelector('input[type="checkbox"]');
+                    if (freeFlyCheckbox) {
+                        freeFlyCheckbox.checked = false;
+                    }
+                }
+            }, 100);
+            
+            // 应用保存的视角（在相机完全初始化后）
+            // 优先级：URL参数 > 云端数据 > localStorage
+            setTimeout(() => {
+                // 优先使用从 URL 参数传递的摄像机角度（分享链接）
+                if (window.pendingCameraView && cam) {
+                    console.log('Applying camera view from URL parameters:', window.pendingCameraView);
+                    applyCameraView(window.pendingCameraView);
+                    window.pendingCameraView = null; // 清除待应用的视角
+                } else {
+                    // 降级到 localStorage
+                    const savedCameraView = loadCameraView(currentFilePath);
+                    if (savedCameraView && cam) {
+                        console.log('Applying saved camera view from localStorage:', savedCameraView);
+                        applyCameraView(savedCameraView);
+                    }
+                }
+            }, 500);
+            
+            settings.scene = 'custom'
+        }
+        
+        // 存储当前资产的ID，用于云端同步（使用 window 对象，避免与 gui.js 中的声明冲突）
+        // 注意：不在此处声明，避免与 gui.js 中的声明冲突
+        if (typeof window.currentAssetId === 'undefined') {
+            window.currentAssetId = null;
+        }
+        
+        // 辅助函数：获取JWT Token
+        function getToken() {
+            try {
+                return localStorage.getItem('auth_token') || null;
+            } catch (error) {
+                return null;
+            }
+        }
+        
+        // 从云端加载视图设置
+        async function loadViewSettingsFromCloud(assetId, filePath) {
+            try {
+                // 从 /api/assets 获取资产信息（包括视图设置）
+                const token = getToken();
+                const headers = {};
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+                
+                const response = await fetch(`/api/assets?t=${Date.now()}`, {
+                    headers: headers
+                });
+                if (!response.ok) {
+                    console.warn('Failed to fetch assets from cloud');
+                    return;
+                }
+                
+                const data = await response.json();
+                const asset = (data.assets || []).find(a => a.id === assetId);
+                
+                if (asset) {
+                    // 加载背景色（优先使用云端数据，立即应用）
+                    if (asset.bgColor) {
+                        // 直接使用云端数据，立即应用
+                        settings.bgColor = asset.bgColor;
+                        document.body.style.backgroundColor = asset.bgColor;
+                        console.log('Applied background color from cloud:', asset.bgColor);
+                        // 同步到 localStorage 以便离线使用
+                        try {
+                            const storageKey = `ply_bg_color_${filePath}`;
+                            localStorage.setItem(storageKey, asset.bgColor);
+                        } catch (e) {
+                            console.warn('Failed to sync cloud bgColor to localStorage:', e);
+                        }
+                        // 更新 GUI 中的背景色控制器
+                        setTimeout(() => {
+                            if (bgColorController) {
+                                bgColorController.updateDisplay();
+                            }
+                        }, 200);
+                    } else {
+                        // 如果云端没有背景色，确保使用默认黑色或localStorage中的值
+                        if (!settings.bgColor || settings.bgColor === '#000000') {
+                            const savedBgColor = loadBackgroundColor(filePath);
+                            if (savedBgColor) {
+                                settings.bgColor = savedBgColor;
+                                document.body.style.backgroundColor = savedBgColor;
+                                console.log('Applied background color from localStorage (fallback):', savedBgColor);
+                            }
+                        }
+                    }
+                    
+                    // 加载视角设置（优先使用云端数据，在相机初始化后应用）
+                    if (asset.cameraView) {
+                        // 同步到 localStorage 以便离线使用
+                        try {
+                            const storageKey = `ply_camera_view_${filePath}`;
+                            localStorage.setItem(storageKey, JSON.stringify(asset.cameraView));
+                        } catch (e) {
+                            console.warn('Failed to sync cloud cameraView to localStorage:', e);
+                        }
+                        setTimeout(() => {
+                            if (asset.cameraView && cam) {
+                                console.log('Applying saved camera view from cloud:', asset.cameraView);
+                                applyCameraView(asset.cameraView);
+                            }
+                        }, 500);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load view settings from cloud:', error);
+                // 云端加载失败不影响功能，降级到 localStorage
+            }
+        }
+        
+        // Auto-load PLY file from URL parameter after initialization
+        window.addEventListener('load', () => {
+            // Wait for main() to initialize
+            setTimeout(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const plyFile = urlParams.get('file');
+                const fileName = urlParams.get('name'); // 可选的文件名参数
+                const assetId = urlParams.get('assetId'); // 资产ID参数
+                const bgColor = urlParams.get('bgColor'); // 背景色参数（从分享链接传递）
+                const cameraViewStr = urlParams.get('cameraView'); // 摄像机角度参数（从分享链接传递）
+                
+                // 解析摄像机角度
+                let cameraView = null;
+                if (cameraViewStr) {
+                    try {
+                        cameraView = JSON.parse(decodeURIComponent(cameraViewStr));
+                        console.log('Camera view from URL parameters:', cameraView);
+                    } catch (e) {
+                        console.warn('Failed to parse cameraView from URL:', e);
+                    }
+                }
+                
+                if (assetId) {
+                    window.currentAssetId = parseInt(assetId, 10); // 设置为全局变量以便 gui.js 访问
+                    console.log('Asset ID from URL:', window.currentAssetId);
+                } else {
+                    console.warn('No assetId in URL parameters. Camera view will only save to localStorage.');
+                    window.currentAssetId = null;
+                }
+                
+                // 如果从 URL 参数提供了背景色，立即应用（优先级最高）
+                if (bgColor) {
+                    settings.bgColor = bgColor;
+                    document.body.style.backgroundColor = bgColor;
+                    console.log('Applied background color from URL:', bgColor);
+                    // 更新 GUI 中的背景色控制器
+                    setTimeout(() => {
+                        if (bgColorController) {
+                            bgColorController.updateDisplay();
+                        }
+                    }, 200);
+                }
+                
+                // 如果从 URL 参数提供了摄像机角度，存储起来以便相机初始化后应用
+                if (cameraView) {
+                    // 保存到全局变量，等待相机初始化后应用
+                    window.pendingCameraView = cameraView;
+                    console.log('Stored camera view from URL for later application:', cameraView);
+                }
+                
+                if (plyFile) {
+                    console.log('Auto-loading PLY file from URL:', plyFile);
+                    if (fileName) {
+                        console.log('Using provided filename:', fileName);
+                    }
+                    // Load the PLY file with a slight delay to ensure everything is ready
+                    setTimeout(() => {
+                        loadSceneFromURL(plyFile, fileName || null);
+                    }, 1000);
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+

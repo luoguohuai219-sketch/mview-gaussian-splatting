@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBJ 模型查看器</title>
+    
+    <!-- Three.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="/libs/three/OBJLoader.js"></script>
+    <script src="/libs/three/OrbitControls.js"></script>
+    <script>
+        // 检查加载器是否加载成功
+        window.addEventListener('load', () => {
+            if (typeof THREE === 'undefined') {
+                console.error('Three.js 加载失败');
+                document.getElementById('error').textContent = 'Three.js 库加载失败，请刷新页面重试';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('loading').style.display = 'none';
+                return;
+            }
+            
+            if (typeof THREE.OBJLoader === 'undefined') {
+                console.error('OBJLoader 加载失败');
+                document.getElementById('error').textContent = 'OBJLoader 加载失败，请检查网络连接';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('loading').style.display = 'none';
+                return;
+            }
+            
+            if (typeof THREE.OrbitControls === 'undefined') {
+                console.error('OrbitControls 加载失败');
+                document.getElementById('error').textContent = 'OrbitControls 加载失败，请检查网络连接';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('loading').style.display = 'none';
+                return;
+            }
+            
+            console.log('✅ 所有 Three.js 组件加载成功');
+        });
+        
+        // OBJLoader 和 OrbitControls 已经在外部脚本中定义
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            font-family: Arial, Helvetica, sans-serif;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            z-index: 100;
+        }
+
+        #error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff4444;
+            font-size: 16px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="loading">正在加载模型...</div>
+        <div id="error"></div>
+        <div id="canvas-container"></div>
+    </div>
+
+    <script>
+        // 获取 URL 参数
+        const urlParams = new URLSearchParams(window.location.search);
+        const fileUrl = decodeURIComponent(urlParams.get('file') || '');
+        const fileName = decodeURIComponent(urlParams.get('name') || '');
+        const assetId = urlParams.get('assetId') || null;
+        const bgColor = urlParams.get('bgColor') || '#1a1a1a';
+
+        let scene, camera, renderer, controls, model = null;
+        const textureLoader = new THREE.TextureLoader();
+
+        // 初始化场景
+        function init() {
+            // 创建场景
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(bgColor);
+
+            // 创建相机
+            camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0, 5);
+
+            // 创建渲染器
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // 创建控制器
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // 添加光照
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.5);
+            scene.add(hemisphereLight);
+
+            // 窗口大小调整
+            window.addEventListener('resize', onWindowResize);
+
+            // 加载模型
+            if (fileUrl) {
+                loadModel(fileUrl, fileName);
+            } else {
+                showError('未指定模型文件');
+            }
+        }
+
+        // 加载 OBJ 模型
+        async function loadModel(url, name) {
+            const loader = new THREE.OBJLoader();
+            
+            // 如果有 assetId，先获取贴图文件列表
+            let texturesData = { textures: [] };
+            if (assetId) {
+                try {
+                    const token = localStorage.getItem('token');
+                    const headers = {};
+                    if (token) {
+                        headers['Authorization'] = `Bearer ${token}`;
+                    }
+                    const response = await fetch(`/api/assets/${assetId}/textures`, { headers });
+                    if (response.ok) {
+                        texturesData = await response.json();
+                        console.log('获取到贴图列表:', texturesData);
+                    }
+                } catch (e) {
+                    console.warn('获取贴图列表失败:', e);
+                }
+            }
+            
+            loader.load(
+                url,
+                (object) => {
+                    // 遍历模型并应用材质
+                    object.traverse((child) => {
+                        if (child.isMesh) {
+                            // 创建 PBR 材质
+                            const material = new THREE.MeshStandardMaterial({
+                                color: 0xffffff,
+                                metalness: 0.0,
+                                roughness: 0.5
+                            });
+
+                            // 自动加载贴图（使用 API 获取的贴图列表）
+                            loadTexturesFromAPI(texturesData.textures, material);
+
+                            child.material = material;
+                        }
+                    });
+
+                    // 计算边界框并居中
+                    const box = new THREE.Box3().setFromObject(object);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+                    
+                    object.position.sub(center);
+
+                    // 调整相机位置
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const fov = camera.fov * (Math.PI / 180);
+                    let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
+                    cameraZ *= 1.5; // 增加距离
+                    camera.position.set(cameraZ, cameraZ, cameraZ);
+                    controls.target.set(0, 0, 0);
+                    controls.update();
+
+                    scene.add(object);
+                    model = object;
+
+                    document.getElementById('loading').style.display = 'none';
+                },
+                (progress) => {
+                    if (progress.total > 0) {
+                        const percent = (progress.loaded / progress.total) * 100;
+                        document.getElementById('loading').textContent = `正在加载模型: ${Math.round(percent)}%`;
+                    }
+                },
+                (error) => {
+                    console.error('加载模型失败:', error);
+                    showError('加载模型失败: ' + error.message);
+                }
+            );
+        }
+
+        // 从 API 获取的贴图列表加载贴图
+        function loadTexturesFromAPI(textures, material) {
+            textures.forEach(textureInfo => {
+                if (!textureInfo || !textureInfo.url) return;
+                
+                textureLoader.load(
+                    textureInfo.url,
+                    (texture) => {
+                        console.log('加载贴图成功:', textureInfo.type, textureInfo.name);
+                        
+                        // 根据贴图类型应用
+                        switch (textureInfo.type) {
+                            case 'diffuse':
+                                texture.colorSpace = THREE.SRGBColorSpace;
+                                material.map = texture;
+                                break;
+                            case 'normal':
+                                texture.colorSpace = THREE.LinearSRGBColorSpace;
+                                material.normalMap = texture;
+                                material.normalScale = new THREE.Vector2(1, 1);
+                                break;
+                            case 'roughness':
+                                texture.colorSpace = THREE.LinearSRGBColorSpace;
+                                material.roughnessMap = texture;
+                                material.roughness = 1.0;
+                                break;
+                            case 'metalness':
+                                texture.colorSpace = THREE.LinearSRGBColorSpace;
+                                material.metalnessMap = texture;
+                                material.metalness = 1.0;
+                                break;
+                            case 'ao':
+                                texture.colorSpace = THREE.LinearSRGBColorSpace;
+                                material.aoMap = texture;
+                                material.aoMapIntensity = 1.0;
+                                break;
+                            case 'specular':
+                                texture.colorSpace = THREE.SRGBColorSpace;
+                                material.specularMap = texture;
+                                break;
+                            case 'emissive':
+                                texture.colorSpace = THREE.SRGBColorSpace;
+                                material.emissiveMap = texture;
+                                break;
+                            case 'height':
+                                texture.colorSpace = THREE.LinearSRGBColorSpace;
+                                material.displacementMap = texture;
+                                break;
+                        }
+                        material.needsUpdate = true;
+                    },
+                    undefined,
+                    (error) => {
+                        console.warn('加载贴图失败:', textureInfo.name, error);
+                    }
+                );
+            });
+        }
+
+        // 显示错误
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        // 窗口大小调整
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 等待所有脚本加载完成后再初始化
+        window.addEventListener('load', () => {
+            // 再次检查加载器是否可用
+            if (typeof THREE === 'undefined' || typeof THREE.OBJLoader === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+                showError('Three.js 组件加载失败，请刷新页面重试');
+                document.getElementById('loading').style.display = 'none';
+                return;
+            }
+            
+            // 启动
+            init();
+            animate();
+        });
+    </script>
+</body>
+</html>
+
